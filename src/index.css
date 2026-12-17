@@ -31,7 +31,7 @@ nyc-widgets {
     display: flex;
     justify-content: center;
     height: 100vh;
-    font-size: clamp(50px, 7.2vw, 200px);
+    font-size: clamp(42.5px, 7.2vw, 200px);
 }
 
 nyc-widgets .nyc-container {
