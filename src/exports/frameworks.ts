@@ -134,10 +134,13 @@ function automatedTimeDesignation(client: Date, server: Date | null, automated: 
         return "override";
 
     } else if (server !== null) {
-        if (client.getTime() - server.getTime()) {
-            return "server";
-        } else {
+
+        // offset between client and server by 500 in milliseconds
+        let offset = client.getTime() - server.getTime();
+        if (offset > 0 && offset < 500) {
             return "client";
+        } else {
+            return "server";
         }
     } else {
         return "client";
