@@ -47,6 +47,9 @@ export const user = {
     }
 }
 
+// temporary
+export const timeoffset = signal<number | null>(null);
+
 const overrideTime: any = null;
 export const countdownWeights = signal<number[]>([400, 400, 500, 700]);
 

@@ -2,7 +2,7 @@ import type React from "react";
 import NYCWidgets from "./components/NYCWidgets";
 import { useSignals } from "@preact/signals-react/runtime";
 import { useEffect } from "react";
-import { system, ctnset } from "./exports/frameworks";
+import { system, ctnset, timeoffset } from "./exports/frameworks";
 import { ServerFetchTimeError } from "./classes/classes";
 import { isFetchServerTimeAllowed } from "./exports/constants";
 
@@ -17,6 +17,10 @@ function App(): React.JSX.Element {
             system.t.timestamp.value = Math.round(performance.now());
             system.t.client.value = new Date();
         }, 1);
+
+        const offsetRecorder = setInterval(() => {
+            timeoffset.value = system.t.server.value && system.t.client.value.getTime() - (system.t.server.value.getTime() + system.t.timestamp.value - system.t.serverTickStamped);
+        }, 2500);
 
         // fetching for server time
         const controller = new AbortController();
@@ -59,6 +63,7 @@ function App(): React.JSX.Element {
 
         return () => {
             clearInterval(runner);
+            clearInterval(offsetRecorder);
         };
     }, []);
 
@@ -73,7 +78,7 @@ function App(): React.JSX.Element {
                 <li>Espan~ol</li>
             </ol> */}
             {/* <b>{ Number(system.t.client.value) }</b> */}
-            <b>{ `${ctnset.value.auto[2].process} | 1 ${ctnset.value.server[0].d !== "-" ? 1 : 0}` }</b>
+            <b>{ `${ctnset.value.auto[2].process} | 1 ${ctnset.value.server[0].d !== "-" ? 1 : 0} | offset: ${timeoffset.value}`}</b>
 
             <NYCWidgets type="box" />
         </>
