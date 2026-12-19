@@ -1,5 +1,6 @@
 // local storage
 export const STORAGE_KEY: string = "key_data";
+export const QUERY_KEY = ["server-data"] as const;
 
 // server fetch
 export const isFetchServerTimeAllowed: boolean = true;

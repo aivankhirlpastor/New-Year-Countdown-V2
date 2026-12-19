@@ -1,16 +1,25 @@
 import type React from "react";
 import NYCWidgets from "./components/NYCWidgets";
+import useRefetchOnTabRestore from "./hooks/useRefetchOnTabRestore";
 import { useSignals } from "@preact/signals-react/runtime";
 import { useEffect } from "react";
 import { system, ctnset, timeoffset } from "./exports/frameworks";
-import { ServerFetchTimeError } from "./classes/classes";
-import { isFetchServerTimeAllowed } from "./exports/constants";
-
+import { QUERY_KEY } from "./exports/constants";
+import { useQuery } from "@tanstack/react-query";
+import { fetchServerTime } from "./exports/fetchServerTime";
 
 
 function App(): React.JSX.Element {
-    useSignals();
+    const { data } = useQuery({
+        queryKey: QUERY_KEY,
+        queryFn: fetchServerTime,
+        staleTime: 0,
+        refetchOnWindowFocus: false
+    });
 
+    useSignals();
+    useRefetchOnTabRestore();
+    
     // runner for essentials
     useEffect(() => {
         const runner = setInterval(() => {
@@ -22,50 +31,12 @@ function App(): React.JSX.Element {
             timeoffset.value = system.t.server.value && system.t.client.value.getTime() - (system.t.server.value.getTime() + system.t.timestamp.value - system.t.serverTickStamped);
         }, 2500);
 
-        // fetching for server time
-        const controller = new AbortController();
-        const fetchServerTime = async () => {
-            if (isFetchServerTimeAllowed) {
-                try {                
-                    system.t.serverState = "ongoing-fetch";
-    
-                    const response = await fetch("https://nyc-essential-timeserver.aivankhirlypastor.workers.dev/api/timeserver", {
-                        signal: controller.signal
-                    });
-    
-                    if (!response.ok) {
-                        system.t.serverStatus = response.status;
-    
-                        throw new ServerFetchTimeError(`The response has given a status ${response.status}; the client time will be utilised instead.`);
-                    } 
-    
-                    // assign server variables by the data.
-                    const data: { serverTime: string, timestamp: number } = await response.json();
-                    system.t.serverStatus = response.status;
-                    system.t.serverState = "fetched-successfully";
-                    system.t.serverTickStamped = Math.round(performance.now());
-                    system.t.server.value = new Date(data.timestamp);
-    
-                } catch (err) {
-                    if (err instanceof Error && err.name === "TypeError") {
-                        console.error("Failed to connect to the corresponding URL. The system will use the client time instead.");
-                    } else {
-                        console.error(err);
-                    }
-                    
-                    system.t.serverError = String(err);
-                    system.t.serverState = "unsucessful";
-                }
-            }
-        };
-
-        fetchServerTime();
-
         return () => {
             clearInterval(runner);
             clearInterval(offsetRecorder);
         };
     }, []);
+    
 
     return (
         <>
@@ -78,7 +49,7 @@ function App(): React.JSX.Element {
                 <li>Espan~ol</li>
             </ol> */}
             {/* <b>{ Number(system.t.client.value) }</b> */}
-            <b>{ `${ctnset.value.auto[2].process} | 1 ${ctnset.value.server[0].d !== "-" ? 1 : 0} | offset: ${timeoffset.value}`}</b>
+            <b>{`${ctnset.value.auto[2].process} | 1 ${ctnset.value.server[0].d !== "-" ? 1 : 0} | offset: ${timeoffset.value} --- ${data}`}</b>
 
             <NYCWidgets type="box" />
         </>
