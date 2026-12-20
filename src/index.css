@@ -7,6 +7,12 @@
     --body-font: "Murecho";
     --secondary-font: "Barlow";
     --tertiary-font: "Roboto Flex";
+
+    /* nyc-widgets */
+    --nyc-min-size: 43px;
+    --nyc-font-size: 7.2vw;
+    --nyc-max-size: 200px;
+    --nyc-font-size-clamp: clamp(var(--nyc-min-size), var(--nyc-font-size), var(--nyc-max-size));
 }
 
 * {
@@ -17,6 +23,7 @@ html {
     background-color: #121212;
     color: #FFFFFF;
     font-family: Arial, Helvetica, sans-serif;
+    overflow: hidden;
 }
 
 body {
@@ -31,7 +38,7 @@ nyc-widgets {
     display: flex;
     justify-content: center;
     height: 100vh;
-    font-size: clamp(42.5px, 7.2vw, 200px);
+    font-size: var(--nyc-font-size-clamp);
 }
 
 nyc-widgets .nyc-container {
@@ -72,6 +79,7 @@ nyc-widgets #time-and-labels input[name="nyc-label"] {
 /* nyc frames */
 nyc-widgets #nyc-frames {
     --nyc-ordinals-width: 1.9em;
+    --nyc-ordinals-pad-inline: 0.24em;
     --nyc-ordinals-outline: 0.1em;
     --nyc-ordinals-label: "Reg";
 
@@ -88,36 +96,46 @@ nyc-widgets #nyc-frames > * {
 }
 
 nyc-widgets #nyc-frames > nyc-ordinals {
+    --nyc-idle-glow-delay: 0s;
     --nyc-outline-clr: #A0A0A030;
 
     align-content: center;
     font-family: "Geologica";
     font-variant-numeric: tabular-nums;
+    padding-inline: var(--nyc-ordinals-pad-inline);
     position: relative;
     text-align: center;
-    width: var(--nyc-ordinals-width);
+    width: auto;
     height: 1.25em;
+    animation: idle-glow 23s linear calc(var(--nyc-idle-glow-delay) + 9s) infinite;
 }
 
 /* groups of time units */
 nyc-widgets #nyc-frames > nyc-ordinals[timeunits="days"] {
     --nyc-ordinals-label: "Days";
     --nyc-outline-clr: var(--ctn-dh-ol, #a0a0a030);
+
     color: var(--ctn-day-clr, #FFFFFF);
 }
 nyc-widgets #nyc-frames > nyc-ordinals[timeunits="hours"] {
     --nyc-ordinals-label: "Hours";
     --nyc-outline-clr: var(--ctn-hh-ol, #a0a0a030);
+    --nyc-idle-glow-delay: 0.33s;
+
     color: var(--ctn-hour-clr, #FFFFFF);
 }
 nyc-widgets #nyc-frames > nyc-ordinals[timeunits="minutes"] {
     --nyc-ordinals-label: "Minutes";
     --nyc-outline-clr: var(--ctn-mh-ol, #a0a0a030);
+    --nyc-idle-glow-delay: 0.66s;
+
     color: var(--ctn-minute-clr, #FFFFFF);
 }
 nyc-widgets #nyc-frames > nyc-ordinals[timeunits="seconds"] {
     --nyc-ordinals-label: "Seconds";
     --nyc-outline-clr: var(--ctn-sh-ol, #a0a0a030);
+    --nyc-idle-glow-delay: 0.99s;
+    
     color: var(--ctn-second-clr, #56ff62);
 }
 
@@ -322,6 +340,7 @@ nyc-widgets #nyc-frames .sprr:not(:has(.middle)):not(.open) {
     nyc-widgets #nyc-frames:is(.fall-ds, .fall-ho) {
         --ordinal-estimation-width: calc(
             var(--nyc-ordinals-width) +
+            (var(--nyc-ordinals-pad-inline) * 2) +
             (var(--nyc-ordinals-outline) * 2)
         );
 
@@ -389,6 +408,116 @@ nyc-widgets #nyc-frames .sprr:not(:has(.middle)):not(.open) {
     /* hours: fall */
 
 }
+
+/* width compression cues */
+nyc-widgets #nyc-frames.animate-width:has(nyc-ordinals.w-2) > nyc-ordinals:is(:not(.w-2)) {
+    --nyc-brief-glow-delay: 0;
+
+    animation: brief-glow 0.7s ease var(--nyc-brief-glow-delay);
+    
+}
+
+/* Flow from day to last unit */
+nyc-widgets #nyc-frames.animate-width:has(nyc-ordinals[timeunits="days"].w-2) {
+    > nyc-ordinals[timeunits="hours"] { --nyc-brief-glow-delay: 0.12s; }
+    > nyc-ordinals[timeunits="minutes"] { --nyc-brief-glow-delay: 0.24s; }
+    > nyc-ordinals[timeunits="seconds"] { --nyc-brief-glow-delay: 0.36s; }
+}
+
+nyc-widgets #nyc-frames.animate-width > nyc-ordinals.w-2 {
+    /* animate the days */
+    animation: width-compression-glow-cues 3.25s ease;
+    text-align: right;
+    transition: width 2.5s 1.5s ease-in-out;
+}
+
+nyc-widgets #nyc-frames.animate-width > nyc-ordinals.w-2::after {
+    content: "";
+    background-color: #BBBBBB;
+    border-right: 2px solid #98989860;
+    position: absolute;
+    opacity: 0;
+    border-top-left-radius: inherit;
+    border-bottom-left-radius: inherit;
+    left: 0;
+    right: 0;
+    width: 40%;
+    top: 0;
+    bottom: 0;
+
+    animation: width-compression-opacity-cues 2s ease;
+}
+
+/* graphic effects */
+@keyframes brief-glow {
+    0% {
+        box-shadow: -1px -1px 8px #FFFFFF00;
+    }
+    
+    50% {
+        box-shadow: 0px 0px 8px #FFFFFFDD;
+    }
+
+    100% {
+        box-shadow: 1px 1px 1px 8px #FFFFFF00;
+    }
+}
+
+@keyframes idle-glow {
+    0% {
+        box-shadow: -8px -8px 6px 1px #FFFFFF00;
+        text-shadow: -8px -8px 1px #FFFFFF00;
+    }
+
+    2.065% {
+        box-shadow: -4px -4px 8px 1px #FFFFFF44;
+        text-shadow: -4px -4px 2.5px #FFFFFF12;
+    }
+    
+    4.13% {
+        box-shadow: 0px 0px 10px 1px #FFFFFFDA;
+        text-shadow: 0px 0px 4px #FFFFFF40;
+    }
+
+    6.195% {
+        box-shadow: 4px 4px 7.5px 1px #FFFFFF44;
+        text-shadow: -4px -4px 2.5px #FFFFFF12;
+    }
+
+    8.26%, 100% {
+        box-shadow: 8px 8px 8px 1px #FFFFFF00;
+        text-shadow: -8px -8px 1px #FFFFFF00;
+    }
+}
+
+@keyframes width-compression-glow-cues {
+    0%, 100% {
+        box-shadow: 0px 0px 14px #FFFFFF00;
+    }
+
+    25%, 75% {
+        box-shadow: 0px 0px 24px #FFFFFFFF;
+    }
+
+    50% {
+        box-shadow: 0px 0px 14px #FFFFFF88;
+    }
+}
+
+@keyframes width-compression-opacity-cues {
+    0%, 100% {
+        opacity: 0%;
+    }
+
+    25%, 75% {
+        opacity: 35%;
+    }
+
+    50% {
+        opacity: 20%;
+    }
+}
+
 
 b {
     position: absolute;

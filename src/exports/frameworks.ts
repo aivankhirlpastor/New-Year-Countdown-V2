@@ -51,6 +51,7 @@ export const user = {
 export const timeoffset = signal<number | null>(null);
 
 const overrideTime: any = null;
+// const overrideTime: any = new Date(2026, 11, 31, 22, 59, 57, 0);
 export const countdownWeights = signal<number[]>([400, 400, 500, 700]);
 
 function countdownFormat(v: number): number[] {
@@ -82,7 +83,7 @@ function completeFormat([cd, ch, cm, cs]: number[]) {
 // computed functions & high frequency values
 type TimeSector<G, GS = "nil"> = { d: G, h: G, m: G, s: GS extends "cfm" ? string : G };
 type TimeFormat = [
-    TimeSector<number | "-">,
+    TimeSector<number>,
     TimeSector<string | false, "cfm">,
     { process: string }
 ];
@@ -99,10 +100,10 @@ function obtainNextYear(currentYear: number): Date {
 function buildRawsAndStrips(a: number[] | null, process: string): TimeFormat {
     return [
         {
-            d: a !== null ? a[0] : "-",
-            h: a !== null ? a[1] : "-",
-            m: a !== null ? a[2] : "-",
-            s: a !== null ? a[3] : "-"
+            d: a !== null ? a[0] : NaN,
+            h: a !== null ? a[1] : NaN,
+            m: a !== null ? a[2] : NaN,
+            s: a !== null ? a[3] : NaN
         },
         a !== null ? completeFormat(a) : {
             d: false,
@@ -216,7 +217,7 @@ export const clock = computed(() => {
             clockAutomated = clockServer;
             break;
         case "override":
-            clockAutomated = overrideTime;
+            clockAutomated = new Date(overrideTime.getTime() + system.t.timestamp.value);
             break;
     }
 
