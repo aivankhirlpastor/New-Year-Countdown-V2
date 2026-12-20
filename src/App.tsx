@@ -31,6 +31,8 @@ function App(): React.JSX.Element {
             timeoffset.value = system.t.server.value && system.t.client.value.getTime() - (system.t.server.value.getTime() + system.t.timestamp.value - system.t.serverTickStamped);
         }, 2500);
 
+        console.log(data);
+
         return () => {
             clearInterval(runner);
             clearInterval(offsetRecorder);
@@ -49,7 +51,7 @@ function App(): React.JSX.Element {
                 <li>Espan~ol</li>
             </ol> */}
             {/* <b>{ Number(system.t.client.value) }</b> */}
-            <b>{`${ctnset.value.auto[2].process} | 1 ${ctnset.value.server[0].d !== "-" ? 1 : 0} | offset: ${timeoffset.value} --- ${data}`}</b>
+            <b>{`${ctnset.value.auto[2].process} | 1 ${!Number.isNaN(ctnset.value.server[0].d) ? 1 : 0} | offset: ${timeoffset.value}`}</b>
 
             <NYCWidgets type="box" />
         </>
