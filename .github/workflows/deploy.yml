@@ -21,10 +21,10 @@ jobs:
         
         steps:
             - name: Checkout the repo's code
-              uses: actions/checkout@v4
+              uses: actions/checkout@v7
 
             - name: Setup the Node.js
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v7
               with:
                 node-version: 24
 
@@ -35,7 +35,7 @@ jobs:
               run: npm run build
 
             - name: Upload build artifacts
-              uses: actions/upload-pages-artifact@v3
+              uses: actions/upload-pages-artifact@v5
               with:
                 path: ./dist
 
