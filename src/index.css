@@ -38,7 +38,6 @@ nyc-widgets {
     display: flex;
     justify-content: center;
     height: 100vh;
-    font-size: var(--nyc-font-size-clamp);
 }
 
 nyc-widgets .nyc-container {
@@ -50,12 +49,12 @@ nyc-widgets #time-and-labels {
     align-items: center;
     display: flex;
     flex-direction: column;
+    font-size: clamp(12px, 4vw, 18px);
     gap: 0.4em;
     position: absolute;
-    font-size: clamp(10px, 0.38em, 20px);
 
     /* offsets, & left and right must be explicitly expressed */
-    top: -4.75em;
+    bottom: clamp(100px, 12.65vw, 700px);
     left: 0;
     right: 0;
 }
@@ -65,29 +64,41 @@ nyc-widgets #time-and-labels > * {
     font-family: var(--secondary-font);
 }
 
-nyc-widgets #time-and-labels input[name="nyc-label"] {
+nyc-widgets #time-and-labels textarea[name="nyc-label"] {
+    align-items: center;
     background-color: transparent;
     border: none;
+    border-radius: 0.4em;
     color: #FFFFFF;
     font-size: 150%;
     font-weight: 700;
+    field-sizing: content;
+    height: fit-content;
     outline: none;
+    overflow-wrap: break-word;
+    padding-block: 0.2em;
+    resize: none;
     text-align: center;
-    width: 100%;
+    width: 80vw;
+}
+
+nyc-widgets #time-and-labels textarea[name="nyc-label"]:focus {
+    outline: 0.1em solid #FFFFFF63;
+    outline-offset: 0.1em;
 }
 
 /* nyc frames */
 nyc-widgets #nyc-frames {
     --nyc-ordinals-width: 1.9em;
-    --nyc-ordinals-pad-inline: 0.24em;
+    --nyc-ordinals-pad-inline: 0.3em;
     --nyc-ordinals-outline: 0.1em;
     --nyc-ordinals-label: "Reg";
 
     align-items: center;
     display: flex;
     gap: calc(var(--nyc-frame-gaps) * 1em);
-    font-size: 1em;
-
+    font-size: var(--nyc-font-size-clamp);
+    user-select: none;
     z-index: 12;
 }
 
@@ -162,8 +173,15 @@ nyc-widgets #nyc-frames:not(:has(nyc-ordinals[timeunits="seconds"])) > nyc-ordin
 
 nyc-widgets #nyc-frames:not(:has(nyc-ordinals[timeunits="seconds"])) > nyc-ordinals[timeunits="days"]::before {
     top: 1em;
-    right: -10em;
+    right: -3em;
     bottom: 0;
+    text-align: right;
+}
+
+/* minimum size */
+:not(:has(nyc-ordinals[timeunits="days"])),
+:not(:has(nyc-ordinals[timeunits="seconds"])) {
+    --nyc-min-size: 56px;
 }
 
 /* === FRAME TYPES === */
@@ -350,6 +368,7 @@ nyc-widgets #nyc-frames .sprr:not(:has(.middle)):not(.open) {
         );
     }
 
+    /* assigned initials before fall animation */
     nyc-widgets #nyc-frames > nyc-ordinals {
         --nyc-fall-transition-case: top 2s ease-in-out,
                                     opacity 1.5s 0.5s ease-in-out;
@@ -357,10 +376,6 @@ nyc-widgets #nyc-frames .sprr:not(:has(.middle)):not(.open) {
         left: 0;
         top: 0;
         opacity: 1;
-
-        & ~ .sprr {
-            opacity: 1;
-        }
     }
 
     /* days: fall */
@@ -402,7 +417,8 @@ nyc-widgets #nyc-frames .sprr:not(:has(.middle)):not(.open) {
     /* chaining on move */
     nyc-widgets #nyc-frames:is(.fall-ds, .fall-ho).drop {
         padding-left: 0;
-        transition: padding-left 4s ease-in-out;
+        transition: padding-left 4s ease-in-out,
+                    font-size 4.25s ease;
     }
 
     /* hours: fall */
@@ -418,7 +434,7 @@ nyc-widgets #nyc-frames.animate-width:has(nyc-ordinals.w-2) > nyc-ordinals:is(:n
 }
 
 /* Flow from day to last unit */
-nyc-widgets #nyc-frames.animate-width:has(nyc-ordinals[timeunits="days"].w-2) {
+nyc-widgets #nyc-frames.animate-width:has(nyc-ordinals.w-2) {
     > nyc-ordinals[timeunits="hours"] { --nyc-brief-glow-delay: 0.12s; }
     > nyc-ordinals[timeunits="minutes"] { --nyc-brief-glow-delay: 0.24s; }
     > nyc-ordinals[timeunits="seconds"] { --nyc-brief-glow-delay: 0.36s; }
@@ -466,27 +482,27 @@ nyc-widgets #nyc-frames.animate-width > nyc-ordinals.w-2::after {
 @keyframes idle-glow {
     0% {
         box-shadow: -8px -8px 6px 1px #FFFFFF00;
-        text-shadow: -8px -8px 1px #FFFFFF00;
+        text-shadow: -8px -8px 5px #FFFFFF00;
     }
 
     2.065% {
-        box-shadow: -4px -4px 8px 1px #FFFFFF44;
-        text-shadow: -4px -4px 2.5px #FFFFFF12;
+        box-shadow: -4px -4px 8px 1px #FFFFFF3F;
+        text-shadow: -4px -4px 4px #FFFFFF12;
     }
     
     4.13% {
-        box-shadow: 0px 0px 10px 1px #FFFFFFDA;
-        text-shadow: 0px 0px 4px #FFFFFF40;
+        box-shadow: 0px 0px 10px 1px #FFFFFFE8;
+        text-shadow: 0px 0px 3px #FFFFFF40;
     }
 
     6.195% {
-        box-shadow: 4px 4px 7.5px 1px #FFFFFF44;
-        text-shadow: -4px -4px 2.5px #FFFFFF12;
+        box-shadow: 4px 4px 7.5px 1px #FFFFFF3F;
+        text-shadow: 4px 4px 4px #FFFFFF12;
     }
 
     8.26%, 100% {
         box-shadow: 8px 8px 8px 1px #FFFFFF00;
-        text-shadow: -8px -8px 1px #FFFFFF00;
+        text-shadow: 8px 8px 5px #FFFFFF00;
     }
 }
 

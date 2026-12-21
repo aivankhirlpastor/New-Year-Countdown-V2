@@ -4,8 +4,8 @@ import { useSignals } from "@preact/signals-react/runtime";
 import { signal } from "@preact/signals-react";
 import { clock, user, countdownWeights, ctnset } from "../exports/frameworks";
 
-interface NYCWidgetProps extends NYCWidgetAttributes {}
-interface NYCOrdinalProps extends NYCOrdinalAttributes {}
+interface NYCWidgetProps extends NYCWidgetAttributes { }
+interface NYCOrdinalProps extends NYCOrdinalAttributes { }
 interface NYCSeparator extends HTMLAttributes<HTMLElement> {
     kind?: "vertical-line" | "dot" | "dot-middle" | "colon";
 }
@@ -20,7 +20,7 @@ function cueStartUp() {
         setTimeout(() => {
             cues.value += 1; /* adjust the frames to appropriate alignment */
 
-        }, 2500);
+        }, 2000);
     }, 1000);
 
     setTimeout(() => {
@@ -50,27 +50,29 @@ function defineSignsByCues(s: number) {
 
 function cueAnimateOnWidth(): string {
     let passWidth = ""
-    const { d, h, m, s }: {[u: string]: number} = ctnset.value.auto[0];
+    const { d, h, m, s }: { [u: string]: number } = ctnset.value.auto[0];
 
     // days turning from 10 to 9
-    if (
-        d === 9 && h === 23 && m === 59 &&
-        (s < 60 && s > 55)
-    ) {
-        passWidth = "animate-width"
+    if (cues.value === 5) {
+        if (
+            d === 9 && h === 23 && m === 59 &&
+            (s < 60 && s > 55)
+        ) {
+            passWidth = "animate-width"
 
-    // hours turning from 10 to 9
-    } else if (
-        d === 0 && h === 9 && m === 59 &&
-        (s < 60 && s > 55)
-    ) {
-        passWidth = "animate-width"
-    // minutes turning from 10 to 9
-    } else if (
-        d === 0 && h === 0 && m === 9 &&
-        (s < 60 && s > 55)
-    ) {
-        passWidth = "animate-width"
+            // hours turning from 10 to 9
+        } else if (
+            d === 0 && h === 9 && m === 59 &&
+            (s < 60 && s > 55)
+        ) {
+            passWidth = "animate-width"
+            // minutes turning from 10 to 9
+        } else if (
+            d === 0 && h === 0 && m === 9 &&
+            (s < 60 && s > 55)
+        ) {
+            passWidth = "animate-width"
+        }
     }
 
     return passWidth;
@@ -79,7 +81,7 @@ function cueAnimateOnWidth(): string {
 
 function defineClassFrames() {
     const c = [];
-    
+
     c[0] = cueAnimateOnWidth();
     c[1] = defineSignsByCues(cues.value).join(" ");
 
@@ -88,14 +90,25 @@ function defineClassFrames() {
 
 
 function startCues() {
-    if (cues.value === -1) {        
-        if (checkExacts(1, 0, 0, 0)) {
+    if (cues.value === -1) {
+        if (checkExacts(1, 0, 0, 0) && !user.nyc.hideSeconds) {
             cues.value = 0;
-            cueStartUp();   
-        }
-        else if (checkExacts(0, 1, 0, 0)) {
+            cueStartUp();
+
+        } else if (checkExacts(0, 1, 0, 0)) {
             cues.value = 10;
             cueStartUp();
+
+        } else if (
+            checkExacts(10, 0, 0, 0) ||
+            checkExacts(0, 10, 0, 0) ||
+            checkExacts(0, 0, 10, 0)
+        ) {
+            cues.value = 5;
+
+            setTimeout(() => {
+                cues.value = -1;
+            }, 5000);
         }
     }
 }
@@ -137,11 +150,16 @@ function Separator(props: NYCSeparator): React.JSX.Element {
         }
     }
 
+    const openFlash = (ctnset.value.auto[0].d >= 1 && ctnset.value.auto[0].s % 2 === 0) ||
+        (ctnset.value.auto[0].d === 0 && clock.value.auto.ms && Number(clock.value.auto.ms) < 500)
+        ? "open" : "hide"
+
+
     // .trim() removes the trialling space.
     return (
         <div
-            className={`sprr ${typeof ctnset.value.auto[0].s === "number" && ctnset.value.auto[0].s % 2 === 0 && "open"}`.concat(" ", props.className ?? "").trim()}>
-            { separatorContext() }
+            className={`sprr ${openFlash}`.concat(" ", props.className ?? "").trim()}>
+            {separatorContext()}
         </div>
     );
 }
@@ -154,31 +172,17 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
         const range = document.createRange();
 
         if (l) {
-            // get the inner Width of the pagae
-            let pageWidth: number = window.innerWidth;
-            let styles: CSSStyleDeclaration = getComputedStyle(document.documentElement);
-
-            let mainSize: number = parseInt(styles.getPropertyValue("--nyc-font-size"), 10);
-            let minSize: number = parseInt(styles.getPropertyValue("--nyc-min-size"), 10);
-            let maxSize: number = parseInt(styles.getPropertyValue("--nyc-max-size"), 10);
-            let renderedSize: number = parseInt((pageWidth * (mainSize / 100)).toFixed(3));
-
             // obtain the nodes in the parent
             range.selectNodeContents(l)
             const r: number = range.getBoundingClientRect().width;
 
-            // estimation in 'em' units
-            let ordinalWidth: number = renderedSize < minSize ? r / minSize
-                                       : renderedSize > maxSize ? r / maxSize
-                                       : r / renderedSize;
-                                       
-                                       setWidth(ordinalWidth);
-                                    }
-                                }
-                                
+            setWidth(r);
+        }
+    }
+
     function applyWidthForAnimationCues() {
         // apply the width to the --nyc-ordinals-width
-        if (applyWidthViaCues) widthReferrer.value = width + "em";
+        if (applyWidthViaCues) widthReferrer.value = width + "px";
     }
 
     const [width, setWidth] = useState(0);
@@ -186,17 +190,17 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
     const parentRef = useRef<HTMLSpanElement | null>(null);
     const { timeUnits, className } = props;
     let applyWidthViaCues: boolean = (cues.value >= 0 && cues.value < 10 && timeUnits === "days") ||
-                                     (cues.value >= 10 && cues.value < 20 && timeUnits === "hours");
+        (cues.value >= 10 && cues.value < 20 && timeUnits === "hours");
 
     let i = timeUnits === "days" ? 0
-            : timeUnits === "hours" ? 1
+        : timeUnits === "hours" ? 1
             : timeUnits === "minutes" ? 2
-            : 3;
+                : 3;
 
     // let compressWidthSize = compressWidthViaTxtLength();
     let ordinalStyles: React.CSSProperties = {
         fontWeight: countdownWeights.value[i],
-        width: width ? width + "em" : "auto"
+        width: width ? width + "px" : "auto"
     }
 
     useEffect(() => {
@@ -211,27 +215,24 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
         initialiseWidthTrack();
 
         setTimeout(() => {
-            initialiseWidthTrack();            
-        }, 100);
-
+            initialiseWidthTrack();
+        }, 300);
     }, []);
 
     useLayoutEffect(() => {
-        const { d, h, m, s }: {[u: string]: number} = ctnset.value.auto[0];
+        const { d, h, m, s }: { [u: string]: number } = ctnset.value.auto[0];
 
         // evaluate time units when the width of ordinals is about to change.
-        let pass: boolean = (timeUnits === "days" && [9, 10].includes(d)) ||
-                            (timeUnits === "hours" && d === 0 && [9, 10].includes(h)) ||
-                            (timeUnits === "minutes" && d === 0 && h === 0 && [9, 10].includes(m)) ||
-                            (timeUnits === "seconds" && d === 0 && h === 0 && m === 0 && s < 10);
+        let pass: boolean = (timeUnits === "days" && d === 9 && h === 23 && m === 59) ||
+            (timeUnits === "hours" && d === 0 && h === 9 && m === 59) ||
+            (timeUnits === "minutes" && d === 0 && h === 0 && m === 9) ||
+            (timeUnits === "seconds" && d === 0 && h === 0 && m === 0 && s < 10);
 
         if (applyWidthViaCues) applyWidthForAnimationCues();
         if (!pass) return;
 
         initialiseWidthTrack();
         setWidthIdentifier("w-2");
-
-        // console.log(applyWidthViaCues);
     }, [props.children]);
 
     return (
@@ -241,7 +242,7 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
             className={`${className ?? ""} ${widthIdentifier}`.trim()}
             {...props}
         >
-            { props.children }
+            {props.children}
         </nyc-ordinals>
     );
 }
@@ -266,7 +267,7 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
     }, [ctnset.value.auto]);
 
     useSignals();
-    
+
     // colour styles for text in hex value
     let ctnRud = {
         "--ctn-day-clr": user.nyc.textColour.day.value,
@@ -291,12 +292,12 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                             String(clock.value.auto.s).padStart(2, "0")
                         ]}
                     </span>
-                    <input name="nyc-label" id="nyc-label" placeholder="Type your custom label here..."/>
+                    <textarea name="nyc-label" placeholder="Type custom label here..."></textarea>
                 </div>
                 <div
                     id="nyc-frames"
-                    className={ defineClassFrames() }
-                    style={{"--nyc-ordinals-width": widthReferrer.value} as React.CSSProperties}
+                    className={defineClassFrames()}
+                    style={{ "--nyc-ordinals-width": widthReferrer.value } as React.CSSProperties}
                 >
                     {
                         // Days
@@ -310,7 +311,7 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                                     }
                                 }}
                             >
-                                { ctnset.value.auto[1].d }
+                                {ctnset.value.auto[1].d}
                             </NYCOrdinalRoot>
                             <Separator kind="dot-middle" className="c-1" />
                         </>
@@ -338,7 +339,7 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                                     }
                                 }}
                             >
-                                { ctnset.value.auto[1].h }
+                                {ctnset.value.auto[1].h}
                             </NYCOrdinalRoot>
                             <Separator kind="dot-middle" className="c-2" />
                         </>
@@ -359,26 +360,24 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                                     }
                                 }}
                             >
-                                { ctnset.value.auto[1].m }
+                                {ctnset.value.auto[1].m}
                             </NYCOrdinalRoot>
 
                             {
-                                (!checkExacts(0, 0, 0) === true && !user.nyc.hideSeconds) &&
+                                (!checkExacts(0, 0, 0) === true && !user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
                                 <Separator kind="dot-middle" className="c-3" />
                             }
-
                         </>
                     }
-
                     {
                         // Seconds
-                        (!user.nyc.hideSeconds) &&
+                        (!user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
                         <>
                             {/* <nyc-ordinals timeUnits="seconds" style={{fontWeight: countdownWeights.value[3]}}>
                                 { ctnset.value.auto[1].s }
                             </nyc-ordinals> */}
                             <NYCOrdinalRoot timeUnits="seconds">
-                                { ctnset.value.auto[1].s }
+                                {ctnset.value.auto[1].s}
                             </NYCOrdinalRoot>
                         </>
                     }
