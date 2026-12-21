@@ -40,8 +40,8 @@ export const user = {
         textColour: {
             day: signal("#FFFFFF"),
             hour: signal("#FFFFFF"),
-            minute: signal("#a5e7f4"),
-            second: signal("#75cb93"),
+            minute: signal("#A5E7F4"),
+            second: signal("#D2F365"),
         },
         typeframe: "box"
     }
