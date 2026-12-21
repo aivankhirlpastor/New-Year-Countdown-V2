@@ -51,7 +51,7 @@ export const user = {
 export const timeoffset = signal<number | null>(null);
 
 const overrideTime: any = null;
-// const overrideTime: any = new Date(2026, 11, 31, 22, 59, 57, 0);
+// const overrideTime: any = new Date(2026, 11, 30, 22, 59, 55, 0);
 export const countdownWeights = signal<number[]>([400, 400, 500, 700]);
 
 function countdownFormat(v: number): number[] {
@@ -115,11 +115,14 @@ function buildRawsAndStrips(a: number[] | null, process: string): TimeFormat {
     ];
 }
 
-interface ClockFormat<T> {
-    [commonUnit: string]: number | T | undefined;
-}
+type ClockUnits = "process" | "year" |
+    "date" | "day" |
+    "month" | "hr" |
+    "m" | "s" |
+    "ms";
+type ClockFormat<T> = number | T | undefined; 
 
-function packClockValues<K>(b: Date | null, process: K): ClockFormat<K> {
+function packClockValues<K>(b: Date | null, process: K): Record<ClockUnits, ClockFormat<K>> {
     return {
         process: process,
         year: b?.getFullYear(),
