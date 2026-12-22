@@ -31,6 +31,18 @@ body {
 }
 
 /* new year countdown widgets */
+#nyc-container {
+    width: 100vw;
+    height: 100vh;
+}
+
+#nyc-container > canvas {
+    background-color: transparent;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
 nyc-widgets {
     --nyc-frame-gaps: 0.25;
 

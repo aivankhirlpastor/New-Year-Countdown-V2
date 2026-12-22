@@ -3,6 +3,7 @@ import type { NYCOrdinalAttributes, NYCWidgetAttributes } from "../types/custom-
 import { useSignals } from "@preact/signals-react/runtime";
 import { signal } from "@preact/signals-react";
 import { clock, user, countdownWeights, ctnset } from "../exports/frameworks";
+import FrontCanva from "./canvas/FrontCanva";
 
 interface NYCWidgetProps extends NYCWidgetAttributes { }
 interface NYCOrdinalProps extends NYCOrdinalAttributes { }
@@ -281,108 +282,111 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
     };
 
     return (
-        <nyc-widgets type={props.type} style={ctnRud as React.CSSProperties}>
-            <div className="nyc-container">
-                <div id="time-and-labels">
-                    {/* Time Zone // Custom Input Label */}
-                    <span>
-                        {[
-                            clock.value.auto.hr, ":",
-                            String(clock.value.auto.m).padStart(2, "0"), ":",
-                            String(clock.value.auto.s).padStart(2, "0")
-                        ]}
-                    </span>
-                    <textarea name="nyc-label" placeholder="Type custom label here..."></textarea>
-                </div>
-                <div
-                    id="nyc-frames"
-                    className={defineClassFrames()}
-                    style={{ "--nyc-ordinals-width": widthReferrer.value } as React.CSSProperties}
-                >
-                    {
-                        // Days
-                        (!checkExacts(0) === true || (cues.value >= 0 && display.days && ctnset.value.auto[0].h === 23)) &&
-                        <>
-                            <NYCOrdinalRoot
-                                timeUnits="days"
-                                onTransitionEnd={(e) => {
-                                    if (e.propertyName === "opacity" && e.currentTarget.attributes.getNamedItem("timeunits")?.value === "days") {
-                                        setDisplay(e => ({ ...e, days: false }));
-                                    }
-                                }}
-                            >
-                                {ctnset.value.auto[1].d}
-                            </NYCOrdinalRoot>
-                            <Separator kind="dot-middle" className="c-1" />
-                        </>
-                    }
-                    {
-                        // Hours
-                        (!checkExacts(0, 0) === true || (cues.value >= 0 && display.hours && ctnset.value.auto[0].m === 59)) &&
-                        <>
-                            {/* <nyc-ordinals
-                                timeUnits="hours"
-                                style={{fontWeight: countdownWeights.value[1]}}
-                                onTransitionEnd={(e) => {
-                                    if (e.propertyName === "opacity" && e.currentTarget.attributes.getNamedItem("timeunits")?.value === "hours") {
-                                        setDisplay(e => ({ ...e, hours: false }));
-                                    }
-                                }}
-                            >
-                                { ctnset.value.auto[1].h }
-                            </nyc-ordinals> */}
-                            <NYCOrdinalRoot
-                                timeUnits="hours"
-                                onTransitionEnd={(e) => {
-                                    if (e.propertyName === "opacity" && e.currentTarget.attributes.getNamedItem("timeunits")?.value === "hours") {
-                                        setDisplay(e => ({ ...e, hours: false }));
-                                    }
-                                }}
-                            >
-                                {ctnset.value.auto[1].h}
-                            </NYCOrdinalRoot>
-                            <Separator kind="dot-middle" className="c-2" />
-                        </>
-                    }
-                    {
-                        // Minutes
-                        (!checkExacts(0, 0, 0) === true || (cues.value >= 0 && display.minutes)) &&
-                        <>
-                            {/* <nyc-ordinals timeUnits="minutes" style={{fontWeight: countdownWeights.value[2]}}>
-                                { ctnset.value.auto[1].m }
-                            </nyc-ordinals> */}
+        <div id="nyc-container">
+            <nyc-widgets type={props.type} style={ctnRud as React.CSSProperties}>
+                <div className="nyc-container">
+                    <div id="time-and-labels">
+                        {/* Time Zone // Custom Input Label */}
+                        <span>
+                            {[
+                                clock.value.auto.hr, ":",
+                                String(clock.value.auto.m).padStart(2, "0"), ":",
+                                String(clock.value.auto.s).padStart(2, "0")
+                            ]}
+                        </span>
+                        <textarea name="nyc-label" placeholder="Type custom label here..."></textarea>
+                    </div>
+                    <div
+                        id="nyc-frames"
+                        className={defineClassFrames()}
+                        style={{ "--nyc-ordinals-width": widthReferrer.value } as React.CSSProperties}
+                    >
+                        {
+                            // Days
+                            (!checkExacts(0) === true || (cues.value >= 0 && display.days && ctnset.value.auto[0].h === 23)) &&
+                            <>
+                                <NYCOrdinalRoot
+                                    timeUnits="days"
+                                    onTransitionEnd={(e) => {
+                                        if (e.propertyName === "opacity" && e.currentTarget.attributes.getNamedItem("timeunits")?.value === "days") {
+                                            setDisplay(e => ({ ...e, days: false }));
+                                        }
+                                    }}
+                                >
+                                    {ctnset.value.auto[1].d}
+                                </NYCOrdinalRoot>
+                                <Separator kind="dot-middle" className="c-1" />
+                            </>
+                        }
+                        {
+                            // Hours
+                            (!checkExacts(0, 0) === true || (cues.value >= 0 && display.hours && ctnset.value.auto[0].m === 59)) &&
+                            <>
+                                {/* <nyc-ordinals
+                                    timeUnits="hours"
+                                    style={{fontWeight: countdownWeights.value[1]}}
+                                    onTransitionEnd={(e) => {
+                                        if (e.propertyName === "opacity" && e.currentTarget.attributes.getNamedItem("timeunits")?.value === "hours") {
+                                            setDisplay(e => ({ ...e, hours: false }));
+                                        }
+                                    }}
+                                >
+                                    { ctnset.value.auto[1].h }
+                                </nyc-ordinals> */}
+                                <NYCOrdinalRoot
+                                    timeUnits="hours"
+                                    onTransitionEnd={(e) => {
+                                        if (e.propertyName === "opacity" && e.currentTarget.attributes.getNamedItem("timeunits")?.value === "hours") {
+                                            setDisplay(e => ({ ...e, hours: false }));
+                                        }
+                                    }}
+                                >
+                                    {ctnset.value.auto[1].h}
+                                </NYCOrdinalRoot>
+                                <Separator kind="dot-middle" className="c-2" />
+                            </>
+                        }
+                        {
+                            // Minutes
+                            (!checkExacts(0, 0, 0) === true || (cues.value >= 0 && display.minutes)) &&
+                            <>
+                                {/* <nyc-ordinals timeUnits="minutes" style={{fontWeight: countdownWeights.value[2]}}>
+                                    { ctnset.value.auto[1].m }
+                                </nyc-ordinals> */}
 
-                            <NYCOrdinalRoot
-                                timeUnits="minutes"
-                                onTransitionEnd={(e) => {
-                                    if (e.propertyName === "opacity" && e.currentTarget.attributes.getNamedItem("timeunits")?.value === "minutes") {
-                                        setDisplay(e => ({ ...e, minutes: false }));
-                                    }
-                                }}
-                            >
-                                {ctnset.value.auto[1].m}
-                            </NYCOrdinalRoot>
+                                <NYCOrdinalRoot
+                                    timeUnits="minutes"
+                                    onTransitionEnd={(e) => {
+                                        if (e.propertyName === "opacity" && e.currentTarget.attributes.getNamedItem("timeunits")?.value === "minutes") {
+                                            setDisplay(e => ({ ...e, minutes: false }));
+                                        }
+                                    }}
+                                >
+                                    {ctnset.value.auto[1].m}
+                                </NYCOrdinalRoot>
 
-                            {
-                                (!checkExacts(0, 0, 0) === true && !user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
-                                <Separator kind="dot-middle" className="c-3" />
-                            }
-                        </>
-                    }
-                    {
-                        // Seconds
-                        (!user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
-                        <>
-                            {/* <nyc-ordinals timeUnits="seconds" style={{fontWeight: countdownWeights.value[3]}}>
-                                { ctnset.value.auto[1].s }
-                            </nyc-ordinals> */}
-                            <NYCOrdinalRoot timeUnits="seconds">
-                                {ctnset.value.auto[1].s}
-                            </NYCOrdinalRoot>
-                        </>
-                    }
+                                {
+                                    (!checkExacts(0, 0, 0) === true && !user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
+                                    <Separator kind="dot-middle" className="c-3" />
+                                }
+                            </>
+                        }
+                        {
+                            // Seconds
+                            (!user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
+                            <>
+                                {/* <nyc-ordinals timeUnits="seconds" style={{fontWeight: countdownWeights.value[3]}}>
+                                    { ctnset.value.auto[1].s }
+                                </nyc-ordinals> */}
+                                <NYCOrdinalRoot timeUnits="seconds">
+                                    {ctnset.value.auto[1].s}
+                                </NYCOrdinalRoot>
+                            </>
+                        }
+                    </div>
                 </div>
-            </div>
-        </nyc-widgets>
+            </nyc-widgets>
+            <FrontCanva />
+        </div>
     );
 }
