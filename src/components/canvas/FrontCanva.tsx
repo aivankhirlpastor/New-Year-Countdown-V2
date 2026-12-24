@@ -23,19 +23,16 @@ function FrontCanva(): React.JSX.Element {
         canvas.height = window.innerHeight * dpr;
         setDimension({ width: window.innerWidth, height: window.innerHeight });
 
-        console.log("TEST LOG");
-
-
+        console.log("TEST LOG", dimension);
     }, []);
-
 
     return (
         <canvas
             ref={frontcanvaRef}
-            style={{
-                width: dimension.width + "px",
-                height: dimension.height + "px"
-            }}
+            // style={{
+            //     width: dimension.width + "px",
+            //     height: dimension.height + "px"
+            // }}
             
         />
     );
