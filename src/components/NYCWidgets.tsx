@@ -26,23 +26,32 @@ function cueStartUp() {
 
     setTimeout(() => {
         cues.value = -1;
-    }, 6500);
+    }, 7000);
 }
 
 
 // give classes to frames via their cues
 function defineSignsByCues(s: number) {
-    if (s % 10 === 0) return ["startup"];
+    const corecues = "startup";
+    if (s % 10 === 0) return [corecues];
 
     switch (s) {
         case 1:
-            return ["startup", "fall-ds"];
+            return [corecues, "fall-ds"];
         case 2:
-            return ["startup", "fall-ds", "drop"];
+            return [corecues, "fall-ds", "drop"];
         case 11:
-            return ["startup", "fall-ho"];
+            return [corecues, "fall-ho"];
         case 12:
-            return ["startup", "fall-ho", "drop"];
+            return [corecues, "fall-ho", "drop"];
+        case 11:
+            return [corecues, "fall-ho"];
+        case 12:
+            return [corecues, "fall-ho", "drop"];
+        case 21:
+            return [corecues, "fall-mi"];
+        case 22:
+            return [corecues, "fall-mi", "drop"];
         default:
             return ["steady"];
     }
@@ -80,11 +89,31 @@ function cueAnimateOnWidth(): string {
 }
 
 
+// signals that the new year is about to approach
+function minutePhrases() {
+    let r: string[] = [];
+
+    const { m, s } = ctnset.value.auto[0]
+
+    // first index
+    r[0] = (checkExacts(0, 0, 5, 0) || checkExacts(0, 0) && m === 4 && s > 55 ) ? "five-minutes"
+        : (checkExacts(0, 0, 3, 0) || checkExacts(0, 0) && m === 2 && s > 55 ) ? "three-minutes"
+        : (checkExacts(0, 0, 2, 0) || checkExacts(0, 0) && m === 1 && s > 48 ) ? "two-minutes"
+        : checkExacts(0, 0, 0) || checkExacts(0, 0, 1, 0) ? "last-minute"
+        : "";
+    
+    if (checkExacts(0, 0, 1, 0) || checkExacts(0, 0, 0) && s > 46) r.push("impulse-animation");
+
+    return r.join(" ");
+}
+
+
 function defineClassFrames() {
     const c = [];
 
     c[0] = cueAnimateOnWidth();
     c[1] = defineSignsByCues(cues.value).join(" ");
+    c[2] = minutePhrases();
 
     return c.join(" ").trim();
 }
@@ -98,6 +127,10 @@ function startCues() {
 
         } else if (checkExacts(0, 1, 0, 0)) {
             cues.value = 10;
+            cueStartUp();
+
+        } else if (checkExacts(0, 0, 1, 0)) {
+            cues.value = 20;
             cueStartUp();
 
         } else if (
@@ -190,8 +223,10 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
     const [widthIdentifier, setWidthIdentifier] = useState<string>("w-1");
     const parentRef = useRef<HTMLSpanElement | null>(null);
     const { timeUnits, className } = props;
+
     let applyWidthViaCues: boolean = (cues.value >= 0 && cues.value < 10 && timeUnits === "days") ||
-        (cues.value >= 10 && cues.value < 20 && timeUnits === "hours");
+        (cues.value >= 10 && cues.value < 20 && timeUnits === "hours") ||
+        (cues.value >= 20 && cues.value < 30 && timeUnits === "minutes");
 
     let i = timeUnits === "days" ? 0
         : timeUnits === "hours" ? 1
@@ -219,22 +254,27 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
             initialiseWidthTrack();
         }, 300);
     }, []);
-
+    
     useLayoutEffect(() => {
-        const { d, h, m, s }: { [u: string]: number } = ctnset.value.auto[0];
+        const { d, h, m }: { [u: string]: number } = ctnset.value.auto[0];
 
         // evaluate time units when the width of ordinals is about to change.
         let pass: boolean = (timeUnits === "days" && d === 9 && h === 23 && m === 59) ||
             (timeUnits === "hours" && d === 0 && h === 9 && m === 59) ||
-            (timeUnits === "minutes" && d === 0 && h === 0 && m === 9) ||
-            (timeUnits === "seconds" && d === 0 && h === 0 && m === 0 && s < 10);
+            (timeUnits === "minutes" && d === 0 && h === 0 && m === 9);
 
         if (applyWidthViaCues) applyWidthForAnimationCues();
         if (!pass) return;
 
         initialiseWidthTrack();
         setWidthIdentifier("w-2");
+
     }, [props.children]);
+
+    // cues
+    useLayoutEffect(() => {
+        initialiseWidthTrack();
+    }, [ctnset.value.auto && checkExacts(0, 23, 59, 53)]);
 
     return (
         <nyc-ordinals
@@ -365,22 +405,20 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                                     {ctnset.value.auto[1].m}
                                 </NYCOrdinalRoot>
 
-                                {
-                                    (!checkExacts(0, 0, 0) === true && !user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
-                                    <Separator kind="dot-middle" className="c-3" />
-                                }
                             </>
                         }
                         {
                             // Seconds
                             (!user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
                             <>
-                                {/* <nyc-ordinals timeUnits="seconds" style={{fontWeight: countdownWeights.value[3]}}>
-                                    { ctnset.value.auto[1].s }
-                                </nyc-ordinals> */}
+                                {
+                                    (!checkExacts(0, 0, 0) === true && !user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
+                                    <Separator kind="dot-middle" className="c-3" />
+                                }
                                 <NYCOrdinalRoot timeUnits="seconds">
                                     {ctnset.value.auto[1].s}
                                 </NYCOrdinalRoot>
+                                
                             </>
                         }
                     </div>

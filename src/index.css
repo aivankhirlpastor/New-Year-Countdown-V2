@@ -9,10 +9,17 @@
     --tertiary-font: "Roboto Flex";
 
     /* nyc-widgets */
-    --nyc-min-size: 43px;
-    --nyc-font-size: 7.2vw;
+    --nyc-min-size: 40px;
+    --nyc-font-size: 7.3vw;
     --nyc-max-size: 200px;
     --nyc-font-size-clamp: clamp(var(--nyc-min-size), var(--nyc-font-size), var(--nyc-max-size));
+
+    /* time-and-label offsets */
+    --nyc-tl-min-bottom: 72px;
+
+    /* stand version */
+    --nyc-stand-br-width: 0.07em;
+    --nyc-stand-border: var(--nyc-stand-br-width) solid #FFFFFF88;
 }
 
 * {
@@ -23,7 +30,7 @@ html {
     background-color: #121212;
     color: #FFFFFF;
     font-family: Arial, Helvetica, sans-serif;
-    overflow: hidden;
+    overflow-x: hidden;
 }
 
 body {
@@ -39,8 +46,11 @@ body {
 #nyc-container > canvas {
     background-color: transparent;
     position: absolute;
+    pointer-events: none;
     top: 0;
     left: 0;
+    width: 100%;
+    height: 100%;
 }
 
 nyc-widgets {
@@ -66,7 +76,7 @@ nyc-widgets #time-and-labels {
     position: absolute;
 
     /* offsets, & left and right must be explicitly expressed */
-    bottom: clamp(100px, 12.65vw, 700px);
+    bottom: clamp(var(--nyc-tl-min-bottom), 12.65vw, 700px);
     left: 0;
     right: 0;
 }
@@ -125,7 +135,7 @@ nyc-widgets #nyc-frames > nyc-ordinals {
     align-content: center;
     font-family: "Geologica";
     font-variant-numeric: tabular-nums;
-    padding-inline: var(--nyc-ordinals-pad-inline);
+    padding: 0.13em var(--nyc-ordinals-pad-inline);
     position: relative;
     text-align: center;
     width: auto;
@@ -191,9 +201,10 @@ nyc-widgets #nyc-frames:not(:has(nyc-ordinals[timeunits="seconds"])) > nyc-ordin
 }
 
 /* minimum size */
-:not(:has(nyc-ordinals[timeunits="days"])),
-:not(:has(nyc-ordinals[timeunits="seconds"])) {
+:root:not(:has(nyc-ordinals[timeunits="days"])),
+:root:not(:has(nyc-ordinals[timeunits="seconds"])) {
     --nyc-min-size: 56px;
+    --nyc-tl-min-bottom: 98px;
 }
 
 /* === FRAME TYPES === */
@@ -207,23 +218,22 @@ nyc-widgets[type="box"] #nyc-frames > nyc-ordinals {
     /* spacings */
     outline: var(--nyc-ordinals-outline) solid var(--nyc-outline-clr);
     margin-inline: var(--nyc-ordinals-outline);
-    padding-block: 0.13em;
-
     border-radius: 0.4em;
 }
 
 /* stand version */
 nyc-widgets[type="stand"] #nyc-frames {
-    border: 0.1em solid #FFFFFF;
-    border-left: none;
-    border-right: none;
+    width: 70vw;
+    justify-content: center;
+    border-top: var(--nyc-stand-border);
+    border-bottom: var(--nyc-stand-border);
 }
 
 nyc-widgets[type="stand"] #nyc-frames > nyc-ordinals::before {
     bottom: -2.5em;
 }
 
-/* COUNTDOWN SEPARATOR BETWEEN TIME UNITS */
+/* COUNTDOWN SEPARATORS */
 
 /* vertical lines */
 nyc-widgets #nyc-frames .sprr:has(.middle) {
@@ -235,12 +245,13 @@ nyc-widgets #nyc-frames .sprr:has(.middle) {
 }
 
 nyc-widgets #nyc-frames .sprr {
+    --sprr-width: 0.1em;
     --sprr-animation-delay-tap: 0s;
 
     --hr-line-min-extent: 0.08em;
     --ctd-initial-height: 2px;
 
-    width: 0.1em;    
+    width: var(--sprr-width);    
     position: relative;
     
     /* register the stretch animation while preserving the border-radius */
@@ -362,12 +373,148 @@ nyc-widgets #nyc-frames .sprr:not(:has(.middle)):not(.open) {
     transition: opacity 0.1s ease-out;
 }
 
+/* < 5min PHRASE & LAST MINUTE */
+nyc-widgets #nyc-frames:is(.five-minutes, .three-minutes, .two-minutes, .last-minute.impulse-animation) nyc-ordinals {
+    /* transition zone */
+    animation: var(--nyc-phrase-ord-anim, inherit);
 
+    &::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        border-radius: inherit;
+        width: 100%;
+        height: 100%;
 
+        outline: 0.07em solid transparent;
 
-/* frame cues */
+        animation: var(--nyc-phrase-pseudo-anim, inherit);
+    }
+}
+
+/* 5 mins */
+nyc-widgets #nyc-frames.five-minutes nyc-ordinals {
+    --nyc-phrase-ord-anim: none;
+    --nyc-phrase-pseudo-anim: five-minutes-of-outline-pulse 4s ease;
+}
+
+@keyframes five-minutes-of-outline-pulse {
+    from {
+        outline-offset: 0em;
+        outline-color: #FFFFFF44;
+    }
+    to {
+        outline-offset: 0.4em;
+        outline-color: #FFFFFF00;
+    }
+}
+
+/* 3 mins */
+nyc-widgets #nyc-frames.three-minutes nyc-ordinals {
+    --nyc-phrase-ord-anim: three-minutes-of-visual-burst 5s ease-out;
+    --nyc-phrase-pseudo-anim: three-minutes-of-outline-pulse 5s ease;
+}
+
+@keyframes three-minutes-of-outline-pulse {
+    from {
+        outline-offset: -0.01em;
+        outline-color: #FFFFFF55;
+        filter: blur(0);
+    }
+    to {
+        outline-offset: 0.4em;
+        outline-color: #FFFFFF00;
+        filter: blur(0.02em);
+    }
+}
+
+@keyframes three-minutes-of-visual-burst {
+    0%, 15% {
+        background-color: #FFFFFF03;
+        box-shadow: 0 0 0.08em #FFFFFFDD;
+    }
+
+    100% {
+        background-color: transparent;
+        box-shadow: 0 0 0.08em #FFFFFF00;
+    }
+}
+
+/* 2 mins */
+nyc-widgets #nyc-frames.two-minutes nyc-ordinals {
+    --nyc-phrase-ord-anim: two-minutes-of-visual-burst 13s ease-out;
+    --nyc-phrase-pseudo-anim: two-minutes-of-outline-pulse 6s ease;
+}
+
+@keyframes two-minutes-of-outline-pulse {
+    from {
+        outline-offset: -0.01em;
+        outline-color: #FFFFFF64;
+        filter: blur(0);
+    }
+    to {
+        outline-offset: 0.6em;
+        outline-color: #FFFFFF00;
+        filter: blur(0.03em);
+    }
+}
+
+@keyframes two-minutes-of-visual-burst {
+    0%, 15% {
+        background-color: #FFFFFF0D;
+        box-shadow: 0 0 0.16em 0.02em #FFFFFFEE;
+        text-shadow: 0 0 0.05em #FFFFFF44;
+    }
+
+    100% {
+        background-color: transparent;
+        box-shadow: 0.02em 0.02em 0.16em 0.02em #FFFFFF00;
+        text-shadow: 0 0 0.25em #FFFFFF00;
+    }
+}
+
+/* last minute */
+nyc-widgets #nyc-frames.last-minute.impulse-animation nyc-ordinals {
+    --nyc-phrase-ord-anim: last-minute-of-visual-burst 12s ease;
+    --nyc-phrase-pseudo-anim: last-minute-of-outline-pulse 4s ease-out;
+}
+
+nyc-widgets #nyc-frames.last-minute:not(:has(nyc-ordinals[timeunits="minutes"])) > .sprr.c-3 {
+    position: absolute;
+    left: calc((var(--nyc-frame-gaps) * -1em) - var(--sprr-width));
+}
+
+@keyframes last-minute-of-outline-pulse {
+    from {
+        outline-offset: -0.01em;
+        outline-color: #FFFFFF77;
+        filter: blur(0);
+    }
+    to {
+        outline-offset: 0.8em;
+        outline-color: #FFFFFF00;
+        filter: blur(0.05em);
+    }
+}
+
+@keyframes last-minute-of-visual-burst {
+    0%, 15% {
+        background-color: #FFFFFF1A;
+        box-shadow: 0 0 0.32em 0.06em #FFFFFFFF;
+        text-shadow: 0 0 0.1em #FFFFFF66;
+    }
+
+    100% {
+        background-color: transparent;
+        box-shadow: 0.04em 0.04em 0.32em 0.06em #FFFFFF00;
+        text-shadow: 0 0 0.5em #FFFFFF00;
+    }
+}
+
+/* === FRAMES CUES === */
 :has(nyc-widgets #nyc-frames.startup) {
-    nyc-widgets #nyc-frames:is(.fall-ds, .fall-ho) {
+    nyc-widgets #nyc-frames:is(.fall-ds, .fall-ho, .fall-mi) {
         --ordinal-estimation-width: calc(
             var(--nyc-ordinals-width) +
             (var(--nyc-ordinals-pad-inline) * 2) +
@@ -426,15 +573,46 @@ nyc-widgets #nyc-frames .sprr:not(:has(.middle)):not(.open) {
         }
     }
 
+    /* hours: minutes */
+    nyc-widgets #nyc-frames.fall-mi > nyc-ordinals[timeunits="minutes"] {
+        position: absolute;
+        left: 0;
+        top: 1.5em;
+        opacity: 0;
+
+        transition: var(--nyc-fall-transition-case);
+
+        & ~ .sprr.c-3 {
+            position: absolute;
+            left: calc(var(--ordinal-estimation-width) + var(--nyc-frame-gaps) * 1em) !important;
+        }
+
+        &::after {
+            transform: translateY(-1.5em);
+            transition: transform 2s ease-in-out;
+        }
+    }
+
     /* chaining on move */
-    nyc-widgets #nyc-frames:is(.fall-ds, .fall-ho).drop {
+    nyc-widgets #nyc-frames:is(.fall-ds, .fall-ho, .fall-mi).drop {
         padding-left: 0;
         transition: padding-left 4s ease-in-out,
                     font-size 4.25s ease;
+
+        > nyc-ordinals {
+            width: auto !important;
+        }
     }
 
-    /* hours: fall */
+    /* time and labels */
+    nyc-widgets:has(#nyc-frames.fall-ds) #time-andlabels {
+        transition: bottom 4.25s ease-in-out;
+    }
 
+    /* keeps the third separator intact along the seconds */
+    nyc-widgets #nyc-frames:is(.fall-ds, .fall-ho, .fall-mi).drop > .sprr.c-3 {
+        transition: left 4s ease-in-out;
+    }
 }
 
 /* width compression cues */
@@ -493,28 +671,28 @@ nyc-widgets #nyc-frames.animate-width > nyc-ordinals.w-2::after {
 
 @keyframes idle-glow {
     0% {
-        box-shadow: -8px -8px 6px 1px #FFFFFF00;
-        text-shadow: -8px -8px 5px #FFFFFF00;
+        box-shadow: -0.16em -0.16em 0.15em 1px #FFFFFF00;
+        text-shadow: -0.12em -0.12em 0.1em #FFFFFF00;
     }
 
     2.065% {
-        box-shadow: -4px -4px 8px 1px #FFFFFF3F;
-        text-shadow: -4px -4px 4px #FFFFFF12;
+        box-shadow: -0.08em -0.08em 0.165em 1px #FFFFFF3F;
+        text-shadow: -0.06em -0.06em 0.09em #FFFFFF12;
     }
     
     4.13% {
-        box-shadow: 0px 0px 10px 1px #FFFFFFE8;
-        text-shadow: 0px 0px 3px #FFFFFF40;
+        box-shadow: 0em 0em 0.18em 1px #FFFFFFE8;
+        text-shadow: 0em 0em 0.08em #FFFFFF40;
     }
 
     6.195% {
-        box-shadow: 4px 4px 7.5px 1px #FFFFFF3F;
-        text-shadow: 4px 4px 4px #FFFFFF12;
+        box-shadow: 0.08em 0.08em 0.165em 1px #FFFFFF3F;
+        text-shadow: 0.06em 0.06em 0.09em #FFFFFF12;
     }
 
     8.26%, 100% {
-        box-shadow: 8px 8px 8px 1px #FFFFFF00;
-        text-shadow: 8px 8px 5px #FFFFFF00;
+        box-shadow: 0.16em 0.16em 0.15em 1px #FFFFFF00;
+        text-shadow: 0.12em 0.12em 0.1em #FFFFFF00;
     }
 }
 
