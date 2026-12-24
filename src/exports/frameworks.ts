@@ -24,6 +24,7 @@ export const system = {
         client: signal<Date>(new Date()),
         clientEntry: new Date(),
         countdownDemo: new Date(2026, 11, 31, 23, 58, 0, 0),
+        overrideStationary: false,
         server: signal<Date | null>(null),
         serverError: "none",
         serverState: "none",
@@ -51,7 +52,7 @@ export const user = {
 export const timeoffset = signal<number | null>(null);
 
 const overrideTime: any = null;
-// const overrideTime: any = new Date(2026, 11, 30, 22, 59, 55, 0);
+// const overrideTime: any = new Date(2026, 11, 30, 23, 59, 53, 0);
 export const countdownWeights = signal<number[]>([400, 400, 500, 700]);
 
 function countdownFormat(v: number): number[] {
@@ -177,7 +178,7 @@ export const ctnset = computed((): TimesetPacks => {
 
     // OVERRIDEN TIME STAMP
     if (overrideTime && overrideTime instanceof Date && !isNaN(Number(overrideTime))) {
-        const od = new Date(overrideTime.getTime() + system.t.timestamp.value);
+        const od = new Date(overrideTime.getTime() + (!system.t.overrideStationary ? system.t.timestamp.value : 0));
         const ony: Date = obtainNextYear(od.getFullYear());
         k = countdownFormat(ony.getTime() - od.getTime());
     }
@@ -220,7 +221,7 @@ export const clock = computed(() => {
             clockAutomated = clockServer;
             break;
         case "override":
-            clockAutomated = new Date(overrideTime.getTime() + system.t.timestamp.value);
+            clockAutomated = new Date(overrideTime.getTime() + (!system.t.overrideStationary ? system.t.timestamp.value : 0));
             break;
     }
 
