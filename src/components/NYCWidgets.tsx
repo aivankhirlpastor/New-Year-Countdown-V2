@@ -1,9 +1,10 @@
-import React, { useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type HTMLAttributes } from "react";
 import type { NYCOrdinalAttributes, NYCWidgetAttributes } from "../types/custom-elements";
 import { useSignals } from "@preact/signals-react/runtime";
 import { signal } from "@preact/signals-react";
 import { clock, user, countdownWeights, ctnset } from "../exports/frameworks";
 import FrontCanva from "./canvas/FrontCanva";
+import { motion } from "motion/react";
 
 interface NYCWidgetProps extends NYCWidgetAttributes { }
 interface NYCOrdinalProps extends NYCOrdinalAttributes { }
@@ -27,6 +28,38 @@ function cueStartUp() {
     setTimeout(() => {
         cues.value = -1;
     }, 7000);
+}
+
+// motion elements
+const MotionWidget = motion.create(OrdinalYearDisplay);
+const container = {
+    hidden: {
+        gap: "0em",
+    },
+    visible: {
+        gap: "0.2em",
+        transition: {
+            staggerChildren: 0.1,
+            duration: 2,
+            delay: 0.25
+        }
+    }
+};
+const numeral = {
+    hidden: {
+        filter: "blur(0.3em)",
+        opacity: 0,
+        scale: 0.4,
+        rotate: 45,
+        bottom: "0.3em"
+    },
+    visible: {
+        filter: "none",
+        opacity: 1,
+        scale: 1.2,
+        rotate: 0,
+        bottom: "0em"
+    }
 }
 
 
@@ -103,8 +136,12 @@ function minutePhrases() {
         : "";
     
     if (checkExacts(0, 0, 1, 0) || checkExacts(0, 0, 0) && s > 46) r.push("impulse-animation");
+    if (checkExacts(0, 0, 0) && s <= 10) r.push(`lc-${s}`);
 
-    return r.join(" ");
+    // new year mechanics
+    if (Number(clock.value.auto.month) === 1 && Number(clock.value.auto.date) === 1) r.push("lc-happy-new-year");
+
+    return r.join(" ").trim();
 }
 
 
@@ -214,6 +251,7 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
         }
     }
 
+
     function applyWidthForAnimationCues() {
         // apply the width to the --nyc-ordinals-width
         if (applyWidthViaCues) widthReferrer.value = width + "px";
@@ -233,28 +271,26 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
             : timeUnits === "minutes" ? 2
                 : 3;
 
-    // let compressWidthSize = compressWidthViaTxtLength();
     let ordinalStyles: React.CSSProperties = {
         fontWeight: countdownWeights.value[i],
         width: width ? width + "px" : "auto"
     }
 
-    useEffect(() => {
+    let burstOnLastMinute = checkExacts(0, 0, 0) &&
+        ctnset.value.auto[0].s <= 10 &&
+        Number(clock.value.auto.ms) < 250 ? "second-pulse" : "";
+    
+    useLayoutEffect(() => {
         const handleResizePage = () => initialiseWidthTrack();
-
         window.addEventListener("resize", handleResizePage);
+        
+        initialiseWidthTrack();
+        setTimeout(() => initialiseWidthTrack(), 300);
 
         return () => window.removeEventListener("resize", handleResizePage);
     }, []);
-
-    useLayoutEffect(() => {
-        initialiseWidthTrack();
-
-        setTimeout(() => {
-            initialiseWidthTrack();
-        }, 300);
-    }, []);
     
+    // main width tracking
     useLayoutEffect(() => {
         const { d, h, m }: { [u: string]: number } = ctnset.value.auto[0];
 
@@ -271,7 +307,7 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
 
     }, [props.children]);
 
-    // cues
+    // triggers by day cues due to the minimum font shifts
     useLayoutEffect(() => {
         initialiseWidthTrack();
     }, [ctnset.value.auto && checkExacts(0, 23, 59, 53)]);
@@ -280,7 +316,7 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
         <nyc-ordinals
             ref={parentRef}
             style={ordinalStyles}
-            className={`${className ?? ""} ${widthIdentifier}`.trim()}
+            className={`${className ?? ""} ${widthIdentifier} ${burstOnLastMinute}`.trim()}
             {...props}
         >
             {props.children}
@@ -289,7 +325,57 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
 }
 
 
+function OrdinalYearDisplay(props: ComponentProps<"nyc-ordinals">) {
+    const [currentAnim, setCurrentAnim] = useState<string | undefined>(undefined);
+
+    const year = String(clock.value.auto.year);
+
+    return (
+        <nyc-ordinals
+            style={ currentAnim !== undefined ? {
+                animation: currentAnim
+            }: {} }
+            className="year-display"
+            ref={props.ref}
+            onAnimationEnd={e => {
+                if (e.animationName === "glow-staker") {
+                    setCurrentAnim("idle-glow-stake 7s ease-in-out infinite alternate");
+                }
+            }}
+        >
+            {
+                // Separable characters from year
+                [...year].map((v, ind) => (
+                    // <span key={ind}>{v}</span>
+                    <motion.span
+                    style={{
+                            animation: "inherit",
+                            display: "inline-block",
+                            fontFamily: "inherit",
+                            fontSize: "inherit",
+                            fontWeight: 600,
+                            position: "relative",
+                        }}
+                        key={ind}
+                        variants={numeral}
+                        transition={{
+                            type: "spring",
+                            stiffness: 30,
+                            damping: 6,
+                            ease: "backIn"
+                        }}
+                    >
+                        {v}
+                    </motion.span>
+                ))
+            }
+        </nyc-ordinals>
+    );
+}
+
+
 export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
+    const isNewYear = Number(clock.value.auto.month) === 1 && Number(clock.value.auto.date) <= 2;
     const [display, setDisplay] = useState(
         { days: true, hours: true, minutes: true, seconds: true }
     );
@@ -343,7 +429,7 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                     >
                         {
                             // Days
-                            (!checkExacts(0) === true || (cues.value >= 0 && display.days && ctnset.value.auto[0].h === 23)) &&
+                            (!isNewYear && !checkExacts(0) === true || (cues.value >= 0 && display.days && ctnset.value.auto[0].h === 23)) &&
                             <>
                                 <NYCOrdinalRoot
                                     timeUnits="days"
@@ -360,19 +446,8 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                         }
                         {
                             // Hours
-                            (!checkExacts(0, 0) === true || (cues.value >= 0 && display.hours && ctnset.value.auto[0].m === 59)) &&
+                            (!isNewYear && !checkExacts(0, 0) === true || (cues.value >= 0 && display.hours && ctnset.value.auto[0].m === 59)) &&
                             <>
-                                {/* <nyc-ordinals
-                                    timeUnits="hours"
-                                    style={{fontWeight: countdownWeights.value[1]}}
-                                    onTransitionEnd={(e) => {
-                                        if (e.propertyName === "opacity" && e.currentTarget.attributes.getNamedItem("timeunits")?.value === "hours") {
-                                            setDisplay(e => ({ ...e, hours: false }));
-                                        }
-                                    }}
-                                >
-                                    { ctnset.value.auto[1].h }
-                                </nyc-ordinals> */}
                                 <NYCOrdinalRoot
                                     timeUnits="hours"
                                     onTransitionEnd={(e) => {
@@ -388,7 +463,7 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                         }
                         {
                             // Minutes
-                            (!checkExacts(0, 0, 0) === true || (cues.value >= 0 && display.minutes)) &&
+                            (!isNewYear && !checkExacts(0, 0, 0) === true || (cues.value >= 0 && display.minutes)) &&
                             <>
                                 {/* <nyc-ordinals timeUnits="minutes" style={{fontWeight: countdownWeights.value[2]}}>
                                     { ctnset.value.auto[1].m }
@@ -409,17 +484,53 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                         }
                         {
                             // Seconds
-                            (!user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
+                            ((!user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) && display.seconds) &&
                             <>
                                 {
-                                    (!checkExacts(0, 0, 0) === true && !user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
+                                    (!isNewYear &&!checkExacts(0, 0, 0) === true && !user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
                                     <Separator kind="dot-middle" className="c-3" />
                                 }
-                                <NYCOrdinalRoot timeUnits="seconds">
-                                    {ctnset.value.auto[1].s}
+                                <NYCOrdinalRoot
+                                    timeUnits="seconds"
+                                    onAnimationEnd={(e) => {
+                                        console.log(e);
+
+                                        if (e.animationName === "drop-seconds-on-new-year") {
+                                            setDisplay(e => ({ ...e, seconds: false }));
+                                        }
+                                    }}
+                                    >
+                                    {!isNewYear ? ctnset.value.auto[1].s : 0}
                                 </NYCOrdinalRoot>
                                 
                             </>
+                        }
+                        {
+                            // Year Display
+                            (isNewYear) &&
+                            <MotionWidget
+                                // initial={{
+                                //     filter: "blur(0.3em)",
+                                //     opacity: 0,
+                                //     transform: "scale(0.5)",
+                                //     rotateX: "40em"
+                                // }}
+                                // animate={{
+                                //     filter: "blur(0em)",
+                                //     opacity: 1,
+                                //     transform: "scale(1.1)",
+                                //     rotateX: "0"
+                                // }}
+                                // transition={{
+                                //     duration: 2,
+                                //     ease: "circInOut"
+                                // }}
+                                variants={container}
+                                initial="hidden"
+                                animate="visible"
+                            >
+                                
+                            </MotionWidget>
                         }
                     </div>
                 </div>

@@ -8,6 +8,9 @@
     --secondary-font: "Barlow";
     --tertiary-font: "Roboto Flex";
 
+    /* html */
+    --page-bg: #121212;
+
     /* nyc-widgets */
     --nyc-min-size: 40px;
     --nyc-font-size: 7.3vw;
@@ -20,6 +23,15 @@
     /* stand version */
     --nyc-stand-br-width: 0.07em;
     --nyc-stand-border: var(--nyc-stand-br-width) solid #FFFFFF88;
+
+    /* new year cues */
+    --nyc-init-duration: 10s;
+
+    --nyc-initialised-cue: glow-staker var(--nyc-init-duration) 0.2s backwards;
+    --nyc-before-ps-anim: before-pseudo-label-anim 1.5s cubic-bezier(0.28, 1.56, 0.77, 0.87) 0.4s backwards,
+                          pseudo-letter-space 3s ease-in-out backwards;;
+    --nyc-after-ps-anim: after-pseudo-label-anim 1.5s cubic-bezier(0.28, 1.56, 0.77, 0.87) 0.4s backwards,
+                         pseudo-letter-space 3s ease-in-out backwards;;
 }
 
 * {
@@ -27,7 +39,7 @@
 }
 
 html {
-    background-color: #121212;
+    background-color: var(--page-bg);
     color: #FFFFFF;
     font-family: Arial, Helvetica, sans-serif;
     overflow-x: hidden;
@@ -73,7 +85,10 @@ nyc-widgets #time-and-labels {
     flex-direction: column;
     font-size: clamp(12px, 4vw, 18px);
     gap: 0.4em;
+    opacity: 1;
     position: absolute;
+
+    transition: opacity 0.6s ease;
 
     /* offsets, & left and right must be explicitly expressed */
     bottom: clamp(var(--nyc-tl-min-bottom), 12.65vw, 700px);
@@ -115,6 +130,8 @@ nyc-widgets #nyc-frames {
     --nyc-ordinals-pad-inline: 0.3em;
     --nyc-ordinals-outline: 0.1em;
     --nyc-ordinals-label: "Reg";
+
+    --nyc-ordinals-br-radius: 0.4em;
 
     align-items: center;
     display: flex;
@@ -218,7 +235,7 @@ nyc-widgets[type="box"] #nyc-frames > nyc-ordinals {
     /* spacings */
     outline: var(--nyc-ordinals-outline) solid var(--nyc-outline-clr);
     margin-inline: var(--nyc-ordinals-outline);
-    border-radius: 0.4em;
+    border-radius: var(--nyc-ordinals-br-radius);
 }
 
 /* stand version */
@@ -511,6 +528,288 @@ nyc-widgets #nyc-frames.last-minute:not(:has(nyc-ordinals[timeunits="minutes"]))
         text-shadow: 0 0 0.5em #FFFFFF00;
     }
 }
+
+/* continuous burst */
+nyc-widgets #nyc-frames.last-minute nyc-ordinals[timeunits="seconds"] {
+    background-color: transparent;
+    box-shadow: none;
+    /* transform: ; */
+    
+    transition: background-color 1s 0.12s ease-in-out,
+                box-shadow 1s 0.12s ease-in-out;
+    
+    &::before {
+        opacity: 1;
+        transition: opacity 0.2s 10s ease-in-out;
+    }
+}
+
+nyc-widgets #nyc-frames.last-minute nyc-ordinals[timeunits="seconds"].second-pulse {
+    animation: none;
+    background-color: #FFFFFF22;
+    box-shadow: -0.05em -0.05em 0.05em #FFFFFF7E,
+                0.05em 0.05em 0.05em #FFFFFF33;
+
+    transition: background-color 0.1s ease,
+                box-shadow 0.2s ease;
+
+    &::before {
+        opacity: 0;
+        transition: opacity 2.5s ease;
+    }
+}
+
+@property --lc-shadow-clr {
+    syntax: "<color>";
+    initial-value: transparent;
+    inherits: false;
+}
+
+@property --lc-blur-scaling {
+    syntax: "*";
+    inherits: false;
+    initial-value: 0.02em;
+}
+
+nyc-widgets #nyc-frames[class*=" lc-"] nyc-ordinals[timeunits="seconds"]::after {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+    box-shadow: 0 0 0.8em var(--lc-blur-scaling) var(--lc-shadow-clr);
+    outline: 0.05em solid transparent;
+    outline-offset: 0.1em;
+    top: 0;
+    right: 0;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+
+    transition: outline-color 1.5s ease;
+    animation: last-ten-second-burst 10.1s;
+}
+
+nyc-widgets #nyc-frames[class*=" lc-"] nyc-ordinals[timeunits="seconds"].second-pulse::after {
+    outline-color: #FFFFFF55;
+    transition: outline-color 0.1s ease;
+}
+
+/* core frames for last ten seconds - used with @property values to tweak with custom variables */
+@keyframes last-ten-second-burst {
+    0% {
+        --lc-shadow-clr: transparent;
+        --lc-blur-scaling: 0.02em;
+        animation-timing-function: linear;
+    }
+
+    90% {
+        --lc-shadow-clr: #FFFFFFBB;
+        animation-timing-function: ease-out;
+    }
+
+    98% {
+        --lc-shadow-clr: var(--ctn-second-clr);
+        --lc-blur-scaling: 0.15em;
+        animation-timing-function: ease-in;
+    }
+
+    100% {
+        --lc-shadow-clr: #FFFFFF33;
+        --lc-blur-scaling: 0.0em;
+        /* outline: 0.05em solid var(--ctn-second-clr); */
+    }
+}
+
+/* HAPPY NEW YEAR CUES */
+nyc-widgets #nyc-frames.lc-happy-new-year {
+    justify-content: center;
+}
+
+/* outline pulse animation */
+nyc-widgets #nyc-frames.lc-happy-new-year::after,
+nyc-widgets #nyc-frames.lc-happy-new-year ::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--nyc-ordinals-br-radius);
+    outline: 0.03em solid transparent;
+    animation: pseudo-outline-pulse 8s cubic-bezier(0, 0.55, 0.45, 1);
+
+    /* animation: name duration timing-function delay iteration-count direction fill-mode; */
+}
+
+nyc-widgets #nyc-frames.lc-happy-new-year nyc-ordinals[timeunits="seconds"] {
+    position: absolute;
+
+    /* hides the seconds unit visually when it hits to zero;
+       "forwards" prevents visual flickers when the animation ends. */
+    animation: drop-seconds-on-new-year 0.8s ease-out forwards;
+}
+
+/* ordinals: year display */
+nyc-widgets #nyc-frames nyc-ordinals.year-display {
+    display: flex;
+    outline: none;
+    animation: var(--nyc-initialised-cue);
+
+}
+
+nyc-widgets #nyc-frames nyc-ordinals.year-display::before,
+nyc-widgets #nyc-frames nyc-ordinals.year-display::after {
+    position: absolute;
+    left: 0;
+    right: 0;
+    font-size: 30%;
+    font-family: var(--secondary-font), "Arial";
+}
+
+nyc-widgets #nyc-frames nyc-ordinals.year-display::before {
+    content: "NEW YEAR!";
+    bottom: -1.5em;
+    letter-spacing: 0.12em;
+
+    animation: var(--nyc-before-ps-anim);
+}
+
+nyc-widgets #nyc-frames nyc-ordinals.year-display::after {
+    content: "HAPPY";
+    position: absolute;
+    top: -1.5em;
+    letter-spacing: 0.12em;
+
+    animation: var(--nyc-after-ps-anim);
+}
+
+/* time and labels */
+nyc-widgets:has(#nyc-frames.lc-happy-new-year) #time-and-labels {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* html background */
+html:has(#nyc-frames.lc-happy-new-year) {
+    animation: html-bg-flash 0.6s ease-out;
+}
+
+@keyframes drop-seconds-on-new-year {
+    from {
+        box-shadow: 0 0 6em 0 #FFFFFF22;
+        filter: blur(0em);
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    to {
+        box-shadow: 0 0 6em 3em #FFFFFFEE;
+        filter: blur(0.5em);
+        opacity: 0;
+        transform: scale(0.2);
+    }
+}
+
+@keyframes pseudo-letter-space {
+    from {
+        filter: blur(0.1em);
+        font-size: 25%;
+        letter-spacing: 0;
+    }
+
+    to {
+        filter: blur(0);
+        letter-spacing: 0.12em;
+        font-size: 30%;
+    }
+}
+
+/* labelled "New Year!" */
+@keyframes before-pseudo-label-anim {
+    from {
+        bottom: 0.2em;
+        opacity: 0;
+    }
+
+    to {
+        bottom: -1.5em;
+        opacity: 1;
+    }
+}
+
+/* labelled "Happy" */
+@keyframes after-pseudo-label-anim {
+    from {
+        top: 0.2em;
+        opacity: 0;
+    }
+
+    to {
+        top: -1.5em;
+        opacity: 1;
+    }
+}
+
+@keyframes pseudo-outline-pulse {
+    from {
+        outline-color: #FFFFFF55;
+        outline-offset: 0;
+        
+    }
+    to {
+        outline-color: transparent;
+        outline-offset: 1.5em;
+    }
+}
+
+@keyframes glow-staker {
+    0% {
+        text-shadow: 0 0 0.2em transparent;
+        animation-timing-function: linear;
+    }
+
+    10% {
+        text-shadow: 0 0 0.2em #FFFFFFAA;
+        animation-timing-function: ease;
+    }
+
+    20% {
+        text-shadow: 0 0 0.2em #FFFFFF55;
+        animation-timing-function: ease-in-out;
+    }
+
+    30% {
+        text-shadow: 0 0 1em #FFFFFFFF,
+                     -0.01em -0.01em 0.5em #FFFFFFCC,
+                     0.01em 0.01em 0.5em #FFFFFFDD;
+        
+        animation-timing-function: ease-in;
+    }
+    
+    100% {
+        text-shadow: 0 0 0.1em #FFFFFF52;
+    }
+}
+
+@keyframes idle-glow-stake {
+    from {
+        text-shadow: 0 0 0.1em #FFFFFF52;
+    }
+    to {
+        text-shadow: 0 0 0.2em #FFFFFFAA;
+    }
+}
+
+@keyframes html-bg-flash {
+    from {
+        background-color: #1d2b46;
+    }
+
+    to {
+        background-color: var(--page-bg);
+    }
+}
+
 
 /* === FRAMES CUES === */
 :has(nyc-widgets #nyc-frames.startup) {
