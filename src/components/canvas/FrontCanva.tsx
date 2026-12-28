@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { CanvasEngine, FrontCanvas, Particle } from "../../classes/classes";
 import { clock, ctnset } from "../../exports/frameworks";
-import { randomRange } from "../../exports/utils";
+import { glowSprite, randomRange } from "../../exports/utils";
 
 function FrontCanva(): React.JSX.Element {
     const frontcanvaRef = useRef<HTMLCanvasElement | null>(null);
@@ -19,15 +19,13 @@ function FrontCanva(): React.JSX.Element {
             const tx = trailBuffer.ctx;
 
             tx.globalCompositeOperation = "destination-out";
-            tx.fillStyle = "rgba(0, 0, 0, 0.18)";
+            tx.fillStyle = "rgba(0, 0, 0, 0.15)";
             tx.fillRect(0, 0, trailBuffer.maincanvas.width, trailBuffer.maincanvas.height);
             tx.globalCompositeOperation = "lighter";
         });
 
         const engine = new FrontCanvas(canvas);
         engine.setLoop(() => {
-            // trailBuffer
-
             // console.log("drawing", trailBuffer.maincanvas.width);
             engine.ctx.drawImage(trailBuffer.maincanvas, 0, 0);
             engine.ctx.fillText("Hello, World", 120, window.innerHeight / 2);
@@ -38,24 +36,44 @@ function FrontCanva(): React.JSX.Element {
             // trail of half of last minute
             // console.log(ctnset.value.auto[0].s);
             const {d, m, h, s} = ctnset.value.auto[0];
+            // console.log(d === 0 && m === 0 && h === 0 && s <= 30);
 
-            if (
-                d === 0 && m === 0 && h === 0 &&
-                s <= 30
-            ) {
-                // const u = window.innerHeight / 2
-                console.log(window.innerHeight);
+            if (d === 0 && m === 0 && h === 0 && s <= 30) {            
+                // top coordinate
+                let cor = Math.max(0, Number(clock.value.auto.s) - 30 + (Number(clock.value.auto.ms) / 1000));
+                
+                // top points
+                let offsetUntilNewYear = {
+                    top: window.innerHeight * ((cor / 30) / 2),
+                    bottom: window.innerHeight - ((window.innerHeight / 2) * (cor / 30))
+                };
 
-                // 676 / (2 * (_ / 30)) = 338
+                // dealing with four points
+                for (let a = 0; a < 4; a++) {
+                    let pointX = window.innerWidth * (a % 2);
+                    let pointY = Math.floor(a / 2) === 0
+                                 ? offsetUntilNewYear.top
+                                 : offsetUntilNewYear.bottom;
 
+                    engine.ctx.save();
+                    engine.ctx.beginPath();
+                    engine.ctx.globalAlpha = 0.5;
+                    engine.ctx.arc(pointX, pointY, 3, 0, Math.PI * 2);
+                    engine.ctx.fillStyle = "white";
+                    engine.ctx.fill();
+                    engine.ctx.closePath();
+                    engine.ctx.restore();
+                }
+
+                // bottom points
+                
+                // 676 / (2 * (cor / 30)) = 338
             }
 
 
-            // engine;
-
             // explosion
             if (Number(clock.value.auto.month) === 1 && Number(clock.value.auto.date) <= 2 && !engine.isNewYear) {
-                const countsEachExplosion = 120;
+                const countsEachExplosion = 80;
                 const angleIncrement = Math.PI * 2 / Math.floor(countsEachExplosion / 2);
 
                 // dealing with both sides
@@ -71,17 +89,23 @@ function FrontCanva(): React.JSX.Element {
                     }
 
                     engine.particles.push(new Particle(
-                        posX, posY, 2.7, "white", randomRange(0.5, 1, true), velocity
+                        posX, posY, 2.7, "white", randomRange(0.5, 1, true), velocity, "light", glowSprite("white", 6)
                     ));
                 }
 
                 engine.isNewYear = true;
             }
 
-            engine.particles.forEach((p, _) => {
-                p.update();
-                p.draw(engine.ctx);
-                p.draw(trailBuffer.ctx);
+            engine.particles.forEach((p, i) => {
+                if (p.alpha > 0) {
+                    p.update();
+                    p.draw(engine.ctx, "include");
+                    p.draw(trailBuffer.ctx, "exclude");
+                } else {
+                    // remove the particles out from the array
+                    engine.particles.splice(i, 1);
+                }
+
             });
         });
 
