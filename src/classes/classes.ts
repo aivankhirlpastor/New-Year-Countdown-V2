@@ -21,6 +21,7 @@ export class Particle {
     velocity: { x: number; y: number; };
     type: ParticleTypeBehaviour = "light";
     timestamp: number = performance.now();
+    glow: HTMLCanvasElement | null = null;
 
     friction: number = 0.97;
     gravity: number = 0.97;
@@ -32,7 +33,8 @@ export class Particle {
         colour: string,
         alpha: number,
         velocity: { x: number; y: number; },
-        behaviourtype?: ParticleTypeBehaviour
+        behaviourtype?: ParticleTypeBehaviour,
+        glow?: HTMLCanvasElement
     ) {
         this.x = x;
         this.y = y;
@@ -40,7 +42,9 @@ export class Particle {
         this.colour = colour;
         this.alpha = alpha
         this.velocity = velocity;
+
         if (behaviourtype !== undefined) this.type = behaviourtype;
+        if (glow !== undefined) this.glow = glow;
     }
 
     get opacity(): number {
@@ -69,7 +73,7 @@ export class Particle {
         this.gravity = gravity;
     }
 
-    draw(ctx: CanvasRenderingContext2D): void {
+    draw(ctx: CanvasRenderingContext2D, glow?: "exclude" | "include"): void {
         try {
             ctx.save();
             ctx.beginPath();
@@ -77,7 +81,13 @@ export class Particle {
             ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
             ctx.fillStyle = this.colour;
             ctx.fill();
-            ctx.closePath();    
+            ctx.closePath();
+
+            if (this.glow && glow === "include") {
+                const sz = this.glow.width * this.radius;
+                ctx.drawImage(this.glow, this.x - sz / 2, this.y - sz / 2, sz, sz);
+            }
+
             ctx.restore();
 
         } catch (e) {
