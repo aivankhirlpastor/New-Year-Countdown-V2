@@ -37,6 +37,10 @@ declare module "react/jsx-runtime" {
                 NYCOrdinalAttributes,
                 HTMLElement
             >;
+            "nyc-editor-bar": DetailedHTMLProps<
+                HTMLAttributes<HTMLElement>,
+                HTMLElement
+            >;
         }
     }
 }

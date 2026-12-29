@@ -9,5 +9,12 @@ class NycOrdinalBoxFrame extends HTMLElement {
     }
 }
 
+class NycEditorBar extends HTMLElement {
+    constructor() {
+        super();
+    }
+}
+
 customElements.define("nyc-widgets", NYCWidgets);
 customElements.define("nyc-ordinals", NycOrdinalBoxFrame);
+customElements.define("nyc-editor-bar", NycEditorBar);
