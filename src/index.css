@@ -801,10 +801,10 @@ html:has(#nyc-frames.lc-happy-new-year.cue-ny-anim) {
         animation-timing-function: ease-in-out;
     }
 
+    
     30% {
-        text-shadow: 0 0 1em #FFFFFFFF,
-                     -0.01em -0.01em 0.5em #FFFFFFCC,
-                     0.01em 0.01em 0.5em #FFFFFFDD;
+        text-shadow: -0.01em -0.01em 0.4em #FFFFFFCC,
+                     0.01em 0.01em 0.4em #FFFFFFDD;
         
         animation-timing-function: ease-in;
     }
