@@ -380,7 +380,7 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
         Number(clock.value.auto.date) === 1 &&
         Number(clock.value.auto.hr) === 0 &&
         Number(clock.value.auto.m) === 0 &&
-        Number(clock.value.auto.s) < 5 &&
+        Number(clock.value.auto.s) < 10 &&
     {
         variants: container,
         initial: "hidden",
@@ -516,12 +516,11 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                         }
                         {
                             // Year Display
-                            (isNewYear) &&
-                            <MotionWidget
-                                {...yearOrdinalMotion}
-                            >
-                                
-                            </MotionWidget>
+                            (isNewYear) && (
+                                (yearOrdinalMotion) ?
+                                <MotionWidget {...yearOrdinalMotion} />   
+                                : <OrdinalYearDisplay />
+                            )
                         }
                     </div>
                 </div>

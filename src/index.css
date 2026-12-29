@@ -627,7 +627,7 @@ nyc-widgets #nyc-frames.lc-happy-new-year {
 }
 
 /* outline pulse animation */
-nyc-widgets #nyc-frames.lc-happy-new-year::after,
+nyc-widgets #nyc-frames.lc-happy-new-year.cue-ny-anim::after,
 nyc-widgets #nyc-frames.lc-happy-new-year ::after {
     content: "";
     position: absolute;
@@ -637,8 +637,7 @@ nyc-widgets #nyc-frames.lc-happy-new-year ::after {
     height: 100%;
     border-radius: var(--nyc-ordinals-br-radius);
     outline: 0.03em solid transparent;
-    animation: pseudo-outline-pulse 8s cubic-bezier(0, 0.55, 0.45, 1);
-
+    
     /* animation: name duration timing-function delay iteration-count direction fill-mode; */
 }
 
@@ -650,14 +649,33 @@ nyc-widgets #nyc-frames.lc-happy-new-year nyc-ordinals[timeunits="seconds"] {
     animation: drop-seconds-on-new-year 0.8s ease-out forwards;
 }
 
-/* ordinals: year display */
+/* ORDINALS: year display */
 nyc-widgets #nyc-frames nyc-ordinals.year-display {
+    /* idle effect for forwarded appearance */
+    --nyc-initialised-cue: idle-glow-stake 7s ease-in-out infinite alternate;
+    
     display: flex;
     outline: none;
     animation: var(--nyc-initialised-cue);
-
 }
 
+nyc-widgets #nyc-frames.cue-ny-anim nyc-ordinals.year-display {
+    --nyc-initialised-cue: glow-staker var(--nyc-init-duration) 0.2s backwards;
+}
+
+/* ORDINALS: forwarded */
+nyc-widgets #nyc-frames:not(.cue-ny-anim) nyc-ordinals.year-display {
+    gap: 0.2em;
+}
+
+nyc-widgets #nyc-frames:not(.cue-ny-anim) nyc-ordinals.year-display > span {
+    filter: none;
+    scale: 1.2;
+    rotate: 0;
+    bottom: 0;
+}
+
+/* ordinals: pseudos' animation */
 nyc-widgets #nyc-frames nyc-ordinals.year-display::before,
 nyc-widgets #nyc-frames nyc-ordinals.year-display::after {
     position: absolute;
@@ -671,7 +689,9 @@ nyc-widgets #nyc-frames nyc-ordinals.year-display::before {
     content: "NEW YEAR!";
     bottom: -1.5em;
     letter-spacing: 0.12em;
+}
 
+nyc-widgets #nyc-frames.cue-ny-anim nyc-ordinals.year-display::before {
     animation: var(--nyc-before-ps-anim);
 }
 
@@ -680,7 +700,9 @@ nyc-widgets #nyc-frames nyc-ordinals.year-display::after {
     position: absolute;
     top: -1.5em;
     letter-spacing: 0.12em;
+}
 
+nyc-widgets #nyc-frames.cue-ny-anim nyc-ordinals.year-display::after {
     animation: var(--nyc-after-ps-anim);
 }
 
@@ -691,7 +713,7 @@ nyc-widgets:has(#nyc-frames.lc-happy-new-year) #time-and-labels {
 }
 
 /* html background */
-html:has(#nyc-frames.lc-happy-new-year) {
+html:has(#nyc-frames.lc-happy-new-year.cue-ny-anim) {
     animation: html-bg-flash 0.6s ease-out;
 }
 
