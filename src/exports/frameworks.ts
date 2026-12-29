@@ -89,8 +89,10 @@ type TimeFormat = [
     { process: string }
 ];
 
-interface TimesetPacks {
-    [process: string]: TimeFormat;
+interface TimesetPacks<T> {
+    client: T;
+    server: T;
+    auto: T;
 }
 
 function obtainNextYear(currentYear: number): Date {
@@ -157,7 +159,7 @@ function automatedTimeDesignation(client: Date, server: Date | null, automated: 
 
 
 // both the client and server packed as object
-export const ctnset = computed((): TimesetPacks => {
+export const ctnset = computed((): TimesetPacks<TimeFormat> => {
     let identifiedProcess = "";
     let x: number[] | null = null,
         s: number[] | null = null,
