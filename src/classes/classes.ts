@@ -9,7 +9,7 @@ export class ServerFetchTimeError extends Error {
 }
 
 type ParticleTypeBehaviour =
-    "light" | "gravityControlled";
+    "light" | "gravityControlled" | "never";
 
 // Particles
 export class Particle {
@@ -73,7 +73,7 @@ export class Particle {
         this.gravity = gravity;
     }
 
-    draw(ctx: CanvasRenderingContext2D, glow?: "exclude" | "include"): void {
+    draw(ctx: CanvasRenderingContext2D, glow?: "excludeGlow" | "includeGlow"): void {
         try {
             ctx.save();
             ctx.beginPath();
@@ -83,7 +83,7 @@ export class Particle {
             ctx.fill();
             ctx.closePath();
 
-            if (this.glow && glow === "include") {
+            if (this.glow && glow === "includeGlow") {
                 const sz = this.glow.width * this.radius;
                 ctx.drawImage(this.glow, this.x - sz / 2, this.y - sz / 2, sz, sz);
             }
@@ -227,10 +227,12 @@ export class CanvasEngine {
 }
 
 export class FrontCanvas extends CanvasEngine {
-    isNewYear: boolean = Number(clock.value.auto.month) === 1 && Number(clock.value.auto.day) <= 2;
+    isNewYear: boolean = false;
     particles: Particle[] = [];
 
     override initialise(): void {
+        this.isNewYear = Number(clock.value.auto.month) === 1 && Number(clock.value.auto.date) <= 2
+
         super.initialise();
         // add some codes below...
 
