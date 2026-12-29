@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { CanvasEngine, FrontCanvas, Particle } from "../../classes/classes";
 import { clock, ctnset } from "../../exports/frameworks";
-import { glowSprite, randomRange } from "../../exports/utils";
+import { easings, glowSprite, randomRange } from "../../exports/utils";
 
 function FrontCanva(): React.JSX.Element {
     const frontcanvaRef = useRef<HTMLCanvasElement | null>(null);
@@ -27,16 +27,14 @@ function FrontCanva(): React.JSX.Element {
         const engine = new FrontCanvas(canvas);
         engine.setLoop(() => {
             // console.log("drawing", trailBuffer.maincanvas.width);
-            engine.ctx.drawImage(trailBuffer.maincanvas, 0, 0);
-            engine.ctx.fillText("Hello, World", 120, window.innerHeight / 2);
-            engine.ctx.font = "25px Arial";
-            engine.ctx.fillStyle = "white";
-            engine.ctx.fill();
+            // engine.ctx.drawImage(trailBuffer.maincanvas, 0, 0);
+            // engine.ctx.fillText("Hello, World", 120, window.innerHeight / 2);
+            // engine.ctx.font = "25px Arial";
+            // engine.ctx.fillStyle = "white";
+            // engine.ctx.fill();
 
             // trail of half of last minute
-            // console.log(ctnset.value.auto[0].s);
             const {d, m, h, s} = ctnset.value.auto[0];
-            // console.log(d === 0 && m === 0 && h === 0 && s <= 30);
 
             if (d === 0 && m === 0 && h === 0 && s <= 30) {            
                 // top coordinate
@@ -48,32 +46,35 @@ function FrontCanva(): React.JSX.Element {
                     bottom: window.innerHeight - ((window.innerHeight / 2) * (cor / 30))
                 };
 
+                let opacity = cor < 26 ? 0.5 * (cor / 26)
+                    : cor < 28 && cor >= 26 ? easings.easeOut(0.5 + ((cor - 26) / 2) / 2)
+                    : cor < 30 && cor >= 28 ? easings.easeIn((30 - cor) * 0.5)
+                    : 0;
+
                 // dealing with four points
                 for (let a = 0; a < 4; a++) {
                     let pointX = window.innerWidth * (a % 2);
                     let pointY = Math.floor(a / 2) === 0
-                                 ? offsetUntilNewYear.top
-                                 : offsetUntilNewYear.bottom;
+                        ? offsetUntilNewYear.top
+                        : offsetUntilNewYear.bottom;
 
-                    engine.ctx.save();
-                    engine.ctx.beginPath();
-                    engine.ctx.globalAlpha = 0.5;
-                    engine.ctx.arc(pointX, pointY, 3, 0, Math.PI * 2);
-                    engine.ctx.fillStyle = "white";
-                    engine.ctx.fill();
-                    engine.ctx.closePath();
-                    engine.ctx.restore();
+                    engine.particles.push(new Particle(
+                        pointX, pointY,
+                        1.5, "white", opacity,
+                        {
+                            x: randomRange(-2.8, 2.8, true),
+                            y: randomRange(-1.5, 2, true)
+                        }, "gravityControlled", glowSprite("white", 6)
+                    ));
                 }
-
                 // bottom points
                 
                 // 676 / (2 * (cor / 30)) = 338
             }
 
-
             // explosion
             if (Number(clock.value.auto.month) === 1 && Number(clock.value.auto.date) <= 2 && !engine.isNewYear) {
-                const countsEachExplosion = 80;
+                const countsEachExplosion = 100;
                 const angleIncrement = Math.PI * 2 / Math.floor(countsEachExplosion / 2);
 
                 // dealing with both sides
@@ -84,12 +85,12 @@ function FrontCanva(): React.JSX.Element {
                     let posX: number = window.innerWidth * Math.floor(i / countsEachExplosion);
                     let posY: number = window.innerHeight / 2;
                     let velocity = {
-                        x: Math.cos(angleIncrement * j) * randomRange(j < 25 ? 3 : 0.8, 5) * 1.5,
-                        y: Math.sin(angleIncrement * j) * randomRange(j < 25 ? 3 : 0.8, 5) * 1.5,
+                        x: Math.cos(angleIncrement * j) * randomRange(j < 25 ? 3 : 0.8, 5) * 1.6,
+                        y: Math.sin(angleIncrement * j) * randomRange(j < 25 ? 3 : 0.8, 5) * 1.6,
                     }
 
                     engine.particles.push(new Particle(
-                        posX, posY, 2.7, "white", randomRange(0.5, 1, true), velocity, "light", glowSprite("white", 6)
+                        posX, posY, 3, "white", randomRange(0.5, 1, true), velocity, "light", glowSprite("white", 5)
                     ));
                 }
 
@@ -99,8 +100,8 @@ function FrontCanva(): React.JSX.Element {
             engine.particles.forEach((p, i) => {
                 if (p.alpha > 0) {
                     p.update();
-                    p.draw(engine.ctx, "include");
-                    p.draw(trailBuffer.ctx, "exclude");
+                    p.draw(engine.ctx, "includeGlow");
+                    p.draw(trailBuffer.ctx, "excludeGlow");
                 } else {
                     // remove the particles out from the array
                     engine.particles.splice(i, 1);
