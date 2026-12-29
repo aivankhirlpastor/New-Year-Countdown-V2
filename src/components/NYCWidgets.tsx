@@ -140,6 +140,11 @@ function minutePhrases() {
 
     // new year mechanics
     if (Number(clock.value.auto.month) === 1 && Number(clock.value.auto.date) === 1) r.push("lc-happy-new-year");
+    if (Number(clock.value.auto.month) === 1 &&
+        Number(clock.value.auto.date) === 1 &&
+        Number(clock.value.auto.hr) === 0 &&
+        Number(clock.value.auto.m) === 0 &&
+        Number(clock.value.auto.s) < 10) r.push("cue-ny-anim");
 
     return r.join(" ").trim();
 }
@@ -326,22 +331,12 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
 
 
 function OrdinalYearDisplay(props: ComponentProps<"nyc-ordinals">) {
-    const [currentAnim, setCurrentAnim] = useState<string | undefined>(undefined);
-
     const year = String(clock.value.auto.year);
 
     return (
         <nyc-ordinals
-            style={ currentAnim !== undefined ? {
-                animation: currentAnim
-            }: {} }
             className="year-display"
             ref={props.ref}
-            onAnimationEnd={e => {
-                if (e.animationName === "glow-staker") {
-                    setCurrentAnim("idle-glow-stake 7s ease-in-out infinite alternate");
-                }
-            }}
         >
             {
                 // Separable characters from year
@@ -375,17 +370,29 @@ function OrdinalYearDisplay(props: ComponentProps<"nyc-ordinals">) {
 
 
 export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
-    const isNewYear = Number(clock.value.auto.month) === 1 && Number(clock.value.auto.date) <= 2;
+    const isNewYear: boolean = Number(clock.value.auto.month) === 1 && Number(clock.value.auto.date) <= 2;
     const [display, setDisplay] = useState(
         { days: true, hours: true, minutes: true, seconds: true }
     );
+
+    const yearOrdinalMotion =
+        Number(clock.value.auto.month) === 1 &&
+        Number(clock.value.auto.date) === 1 &&
+        Number(clock.value.auto.hr) === 0 &&
+        Number(clock.value.auto.m) === 0 &&
+        Number(clock.value.auto.s) < 5 &&
+    {
+        variants: container,
+        initial: "hidden",
+        animate: "visible"
+    };
 
     useEffect(() => {
         setDisplay(() => ({
             days: ctnset.value.auto[0].d !== 0,
             hours: ctnset.value.auto[0].h !== 0,
             minutes: ctnset.value.auto[0].m !== 0,
-            seconds: true
+            seconds: !isNewYear
         }));
     }, []);
 
@@ -484,7 +491,9 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                         }
                         {
                             // Seconds
-                            ((!user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) && display.seconds) &&
+                            (
+                                (!user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) && display.seconds
+                            ) &&
                             <>
                                 {
                                     (!isNewYear &&!checkExacts(0, 0, 0) === true && !user.nyc.hideSeconds || ctnset.value.auto[0].d === 0) &&
@@ -509,25 +518,7 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                             // Year Display
                             (isNewYear) &&
                             <MotionWidget
-                                // initial={{
-                                //     filter: "blur(0.3em)",
-                                //     opacity: 0,
-                                //     transform: "scale(0.5)",
-                                //     rotateX: "40em"
-                                // }}
-                                // animate={{
-                                //     filter: "blur(0em)",
-                                //     opacity: 1,
-                                //     transform: "scale(1.1)",
-                                //     rotateX: "0"
-                                // }}
-                                // transition={{
-                                //     duration: 2,
-                                //     ease: "circInOut"
-                                // }}
-                                variants={container}
-                                initial="hidden"
-                                animate="visible"
+                                {...yearOrdinalMotion}
                             >
                                 
                             </MotionWidget>
