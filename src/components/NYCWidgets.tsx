@@ -3,7 +3,7 @@ import type { NYCOrdinalAttributes, NYCWidgetAttributes } from "../types/custom-
 import { useSignals } from "@preact/signals-react/runtime";
 import { signal } from "@preact/signals-react";
 import { clock, user, countdownWeights, ctnset } from "../exports/frameworks";
-import FrontCanva from "./canvas/FrontCanva";
+import FrontCanva from "./canvas/FrontCanvas";
 import { motion } from "motion/react";
 
 interface NYCWidgetProps extends NYCWidgetAttributes { }
