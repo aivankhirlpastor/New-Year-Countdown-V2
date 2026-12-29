@@ -1,3 +1,8 @@
+export const easings = {
+    "easeOut": (t: number) => 1 - (1 - t) * (1 - t),
+    "easeIn": (t: number) => t * t
+};
+
 export function randomRange(min: number, max: number, preserveDecimals: boolean = false): number {
     if (preserveDecimals) return Math.random() * (max - min) + min;
     return Math.floor(Math.random() * (max + 1 - min) + min);
