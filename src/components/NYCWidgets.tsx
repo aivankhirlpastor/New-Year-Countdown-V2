@@ -525,7 +525,13 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
                     </div>
                 </div>
             </nyc-widgets>
-            <FrontCanva />
+
+            {
+                // front canvas
+                checkExacts(0, 0, 0) || isNewYear && Number(clock.value.auto.s) < 14 ?
+                <FrontCanva />
+                : null
+            }
         </div>
     );
 }
