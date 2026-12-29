@@ -19,7 +19,7 @@ function FrontCanva(): React.JSX.Element {
             const tx = trailBuffer.ctx;
 
             tx.globalCompositeOperation = "destination-out";
-            tx.fillStyle = "rgba(0, 0, 0, 0.15)";
+            tx.fillStyle = "rgba(0, 0, 0, 0.28)";
             tx.fillRect(0, 0, trailBuffer.maincanvas.width, trailBuffer.maincanvas.height);
             tx.globalCompositeOperation = "lighter";
         });
@@ -27,7 +27,7 @@ function FrontCanva(): React.JSX.Element {
         const engine = new FrontCanvas(canvas);
         engine.setLoop(() => {
             // console.log("drawing", trailBuffer.maincanvas.width);
-            // engine.ctx.drawImage(trailBuffer.maincanvas, 0, 0);
+            engine.ctx.drawImage(trailBuffer.maincanvas, 0, 0);
             // engine.ctx.fillText("Hello, World", 120, window.innerHeight / 2);
             // engine.ctx.font = "25px Arial";
             // engine.ctx.fillStyle = "white";
@@ -64,7 +64,7 @@ function FrontCanva(): React.JSX.Element {
                         {
                             x: randomRange(-2.8, 2.8, true),
                             y: randomRange(-1.5, 2, true)
-                        }, "gravityControlled", glowSprite("white", 6)
+                        }, "gravityControlled", glowSprite("white", 1)
                     ));
                 }
                 // bottom points
@@ -90,7 +90,7 @@ function FrontCanva(): React.JSX.Element {
                     }
 
                     engine.particles.push(new Particle(
-                        posX, posY, 3, "white", randomRange(0.5, 1, true), velocity, "light", glowSprite("white", 5)
+                        posX, posY, 3, "white", randomRange(0.5, 1, true), velocity, "light", glowSprite("white", 3)
                     ));
                 }
 
