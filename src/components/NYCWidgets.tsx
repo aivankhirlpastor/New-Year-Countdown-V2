@@ -5,6 +5,7 @@ import { signal } from "@preact/signals-react";
 import { clock, user, countdownWeights, ctnset } from "../exports/frameworks";
 import FrontCanva from "./canvas/FrontCanvas";
 import { motion } from "motion/react";
+import BackCanva from "./canvas/BackCanvas";
 
 interface NYCWidgetProps extends NYCWidgetAttributes { }
 interface NYCOrdinalProps extends NYCOrdinalAttributes { }
@@ -416,6 +417,11 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
 
     return (
         <div id="nyc-container">
+            {
+                // back canvas
+                <BackCanva />
+            }
+
             <nyc-widgets type={props.type} style={ctnRud as React.CSSProperties}>
                 <div className="nyc-container">
                     <div id="time-and-labels">
