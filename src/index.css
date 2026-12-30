@@ -714,7 +714,7 @@ nyc-widgets:has(#nyc-frames.lc-happy-new-year) #time-and-labels {
 
 /* html background */
 html:has(#nyc-frames.lc-happy-new-year.cue-ny-anim) {
-    animation: html-bg-flash 0.6s ease-out;
+    animation: html-bg-flash 10s;
 }
 
 @keyframes drop-seconds-on-new-year {
@@ -801,7 +801,6 @@ html:has(#nyc-frames.lc-happy-new-year.cue-ny-anim) {
         animation-timing-function: ease-in-out;
     }
 
-    
     30% {
         text-shadow: -0.01em -0.01em 0.4em #FFFFFFCC,
                      0.01em 0.01em 0.4em #FFFFFFDD;
@@ -824,12 +823,18 @@ html:has(#nyc-frames.lc-happy-new-year.cue-ny-anim) {
 }
 
 @keyframes html-bg-flash {
-    from {
+    0% {
         background-color: #1d2b46;
+        animation-timing-function: ease-out;
     }
 
-    to {
+    6%, 20%, 100% {
         background-color: var(--page-bg);
+        animation-timing-function: ease;
+    }
+
+    30% {
+        background-color: #040e22;
     }
 }
 
