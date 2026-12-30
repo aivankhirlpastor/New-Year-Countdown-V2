@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react"
 import { BackCanvas, CanvasEngine, Particle } from "../../classes/classes";
-import { easings, glowSprite, randomRange } from "../../exports/utils";
+import { glowSprite, randomRange } from "../../exports/utils";
 import { clock } from "../../exports/frameworks";
 
 
