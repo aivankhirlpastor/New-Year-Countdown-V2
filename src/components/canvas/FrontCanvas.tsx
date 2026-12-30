@@ -16,12 +16,12 @@ function FrontCanva(): React.JSX.Element {
         // offscreen buffer
         const trailBuffer = new CanvasEngine(document.createElement("canvas"), "image", false);
         trailBuffer.setLoop(() => {
-            const tx = trailBuffer.ctx;
+            const ftx = trailBuffer.ctx;
 
-            tx.globalCompositeOperation = "destination-out";
-            tx.fillStyle = "rgba(0, 0, 0, 0.28)";
-            tx.fillRect(0, 0, trailBuffer.maincanvas.width, trailBuffer.maincanvas.height);
-            tx.globalCompositeOperation = "lighter";
+            ftx.globalCompositeOperation = "destination-out";
+            ftx.fillStyle = "rgba(0, 0, 0, 0.28)";
+            ftx.fillRect(0, 0, trailBuffer.maincanvas.width, trailBuffer.maincanvas.height);
+            ftx.globalCompositeOperation = "lighter";
         });
 
         const engine = new FrontCanvas(canvas);
@@ -74,6 +74,8 @@ function FrontCanva(): React.JSX.Element {
 
             // explosion
             if (Number(clock.value.auto.month) === 1 && Number(clock.value.auto.date) <= 2 && !engine.isNewYear) {
+                engine.isNewYear = true;
+
                 const countsEachExplosion = 100;
                 const angleIncrement = Math.PI * 2 / Math.floor(countsEachExplosion / 2);
 
@@ -93,8 +95,6 @@ function FrontCanva(): React.JSX.Element {
                         posX, posY, 3, "white", randomRange(0.5, 1, true), velocity, "light", glowSprite("white", 3)
                     ));
                 }
-
-                engine.isNewYear = true;
             }
 
             engine.particles.forEach((p, i) => {
@@ -126,16 +126,7 @@ function FrontCanva(): React.JSX.Element {
         };
     }, []);
 
-    return (
-        <canvas
-            ref={frontcanvaRef}
-            // style={{
-            //     width: dimension.width + "px",
-            //     height: dimension.height + "px"
-            // }}
-            
-        />
-    );
+    return <canvas ref={frontcanvaRef} />;
 }
 
 export default FrontCanva;
