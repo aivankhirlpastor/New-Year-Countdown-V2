@@ -6,6 +6,21 @@ export const QUERY_KEY = ["server-data"] as const;
 export const isFetchServerTimeAllowed: boolean = true;
 export const MIN_OFFSET_TO_FETCH_AGAIN: number = 30000;
 
+export const days = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+]
+
 // function stel<K>(s: K) {
 // }
 
