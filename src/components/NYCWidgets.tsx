@@ -253,7 +253,7 @@ function NYCOrdinalRoot(props: NYCOrdinalProps): React.JSX.Element {
             range.selectNodeContents(l)
             const r: number = range.getBoundingClientRect().width;
 
-            setWidth(r);
+            setWidth(r / (user.nyc.scale.value / 100));
         }
     }
 
@@ -413,6 +413,7 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
         "--ctn-hh-ol": user.nyc.textColour.hour.value + "30",
         "--ctn-mh-ol": user.nyc.textColour.minute.value + "30",
         "--ctn-sh-ol": user.nyc.textColour.second.value + "30",
+        "--ctn-scale": user.nyc.scale.value / 100
     };
 
     return (

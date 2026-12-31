@@ -44,7 +44,10 @@ export const user = {
             minute: signal("#A5E7F4"),
             second: signal("#D2F365"),
         },
-        typeframe: "box"
+        typeframe: "box",
+        fullscreen: signal<boolean>(false),
+        isFSSupported: signal<boolean>(false),
+        scale: signal<number>(100)
     }
 }
 
