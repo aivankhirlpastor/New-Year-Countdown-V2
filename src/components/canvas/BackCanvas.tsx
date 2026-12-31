@@ -87,9 +87,9 @@ function BackCanva(): React.JSX.Element {
                     for (let i = 0; i < counts * 2; i++) {
                         const pl = i % counts;
                         const shellShape = [
-                            [[1.5, 1], [randomRange(0.75, 1, true), randomRange(0.5, 1, true)]],
-                            [[1, 0.8], [randomRange(0.8, 1, true), randomRange(0.5, 1, true)]],
-                            [[1, 0.75], [randomRange(0.8, 1, true), randomRange(0.5, 1, true)]]
+                            [[1.5, 0.75], [randomRange(0.75, 1, true), randomRange(0.5, 1, true)]],
+                            [[1.5, 0.8], [randomRange(0.8, 1, true), randomRange(0.5, 1, true)]],
+                            [[1.5, 0.75], [randomRange(0.75, 1, true), randomRange(0.5, 1, true)]]
                         ];
 
                         const shellShapeVelocity = [
