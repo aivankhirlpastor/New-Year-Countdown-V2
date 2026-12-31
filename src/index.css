@@ -1097,6 +1097,7 @@ button:has(img.icon) {
 
     width: auto;
     height: auto;
+    cursor: pointer;
 
     img.icon {
         aspect-ratio: 1 / 1;
@@ -1125,6 +1126,7 @@ div.date-and-time {
     padding-inline: 0.5em;
     top: 1em;
     left: 1em;
+    cursor: pointer;
 
     z-index: 999;
 }
