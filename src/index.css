@@ -53,6 +53,7 @@ body {
 #nyc-container {
     width: 100vw;
     height: 100vh;
+    overflow: hidden;
 }
 
 #nyc-container > canvas {
@@ -73,6 +74,9 @@ nyc-widgets {
     display: flex;
     justify-content: center;
     height: 100vh;
+    scale: var(--ctn-scale, 1);
+    
+    transition: scale 0.25s ease-in-out;
 }
 
 nyc-widgets .nyc-container {
@@ -1051,6 +1055,48 @@ nyc-widgets #nyc-frames.animate-width > nyc-ordinals.w-2::after {
     }
 }
 
+/* toolbar */
+nyc-editor-bar {
+    align-items: center;
+    background-color: #ffffff0d;
+    border: 0.01em solid #FFFFFF33;
+    border-radius: 0.55em;
+    display: flex;
+    gap: 0.6em /* default value */;
+    position: fixed;
+    width: fit-content;
+    height: fit-content;
+    top: auto;
+    left: auto;
+    bottom: auto;
+    right: auto;
+    /* flex-direction: column; */
+
+    z-index: 999;
+}
+
+button:has(img.icon) {
+    --icon-extent: 1.5em;
+
+    aspect-ratio: 1 / 1;
+    background-color: transparent;
+    border: none;
+    display: flex;
+    padding: 0;
+
+    width: auto;
+    height: auto;
+
+    img.icon {
+        aspect-ratio: 1 / 1;
+
+        /* white appearance */
+        filter: invert(1);
+
+        width: var(--icon-extent);
+        height: var(--icon-extent);
+    }
+}
 
 b {
     position: absolute;
