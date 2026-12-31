@@ -1081,7 +1081,7 @@ nyc-editor-bar {
 
 /* hides the UI if the pointer is idle */
 :has(#nyc-container.fullscreen.pointer-idle)
-:is(nyc-editor-bar, div.date-and-time) {
+:is(nyc-editor-bar) {
     opacity: 0;
     transition: opacity 2s ease-in-out;
 }
