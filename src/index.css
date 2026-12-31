@@ -1072,6 +1072,10 @@ nyc-editor-bar {
     right: auto;
     /* flex-direction: column; */
 
+    /* glass effect */
+    backdrop-filter: blur(3em);
+    -webkit-backdrop-filter: blur(3em);
+
     z-index: 999;
 }
 
