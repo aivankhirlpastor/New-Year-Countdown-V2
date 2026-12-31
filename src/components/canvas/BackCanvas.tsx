@@ -46,13 +46,13 @@ function BackCanva(): React.JSX.Element {
                 engine.isNewYear = true;
 
                 setTimeout(() => {
-                    engine.launchFireworks(window.innerWidth / 4, 489, 1, "#4180e6", "30%");
+                    engine.launchFireworks(window.innerWidth / 4, 489, 1, "#41afe6", "30%");
                     
                     setTimeout(() => {
-                        engine.launchFireworks(window.innerWidth / 2, 489, 1, "#e6df5e", "25%");
+                        engine.launchFireworks(window.innerWidth / 2, 489, 1, "#faf261", "25%");
 
                         setTimeout(() => {
-                            engine.launchFireworks((window.innerWidth * 3) / 4, 489, 1, "#5ee6b4", "40%");
+                            engine.launchFireworks((window.innerWidth * 3) / 4, 489, 1, "#65f9be", "40%");
                         }, 250);
                     }, 250);
                     
