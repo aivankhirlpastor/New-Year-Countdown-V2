@@ -1,19 +1,21 @@
 import type { DetailedHTMLProps, HTMLAttributes } from "react";
 
 // interface block defines the customised HTML tag's attributes
-interface NYCWidgetAttributes extends HTMLAttributes<HTMLElement> {
+interface NYCWidgetAttributes extends React.HTMLAttributes<HTMLElement> {
     type?: string;
 }
 
-interface NYCOrdinalAttributes extends HTMLAttributes<HTMLElement> {
+interface NYCOrdinalAttributes extends React.HTMLAttributes<HTMLElement> {
     timeUnits?: "days" | "hours" | "minutes" | "seconds";
 }
+
+// (property) JSX.IntrinsicElements.span: React.DetailedHTMLProps<React.HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>
 
 // define the IntrinsicElement for React 18+ / Vite
 declare module "react/jsx-runtime" {
     namespace JSX {
         interface IntrinsicElements {
-            "nyc-widgets": DetailedHTMLProps<
+            "nyc-widgets": React.DetailedHTMLProps<
                 NYCWidgetAttributes,
                 HTMLElement
             >;
@@ -33,12 +35,12 @@ declare module "react/jsx-runtime" {
             //     HTMLAttributes<HTMLElement>,
             //     HTMLElement
             // >;
-            "nyc-ordinals": DetailedHTMLProps<
+            "nyc-ordinals": React.DetailedHTMLProps<
                 NYCOrdinalAttributes,
                 HTMLElement
             >;
-            "nyc-editor-bar": DetailedHTMLProps<
-                HTMLAttributes<HTMLElement>,
+            "nyc-editor-bar": React.DetailedHTMLProps<
+                React.HTMLAttributes<HTMLElement>,
                 HTMLElement
             >;
         }
