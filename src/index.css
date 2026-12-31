@@ -1144,7 +1144,11 @@ div.date-and-time > #log-ticks {
     font-size: 105%;
     position: absolute;
     width: 250%;
-    bottom: -2.5em;
+    top: 3em;
 
-
+    > * {
+        display: block;
+        font-family: inherit;
+        font-size: inherit;
+    }
 }

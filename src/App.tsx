@@ -140,9 +140,12 @@ function App(): React.JSX.Element {
                 {
                     // console.log()
                     user.dev.showLogTicks.value ?
-                    <b id="log-ticks">
-                        {`${ctnset.value.auto[2].process} | 1 ${!Number.isNaN(ctnset.value.server[0].d) ? 1 : 0} | offset: ${timeoffset.value} -- ${user.nyc.isFSSupported.value === true ? document.fullscreenElement ? "fullscreen" : "false" : "unsupported"}`}
-                    </b>
+                    <div id="log-ticks">
+                        <span className="process">process: { ctnset.value.auto[2].process }</span>
+                        <span className="signal">signal: 1 | { !Number.isNaN(ctnset.value.server[0].d) ? 1 : 0 }</span>
+                        <span className="offset">offset: { timeoffset.value }</span>
+                        <span className="fullscreen">fullscreen: {user.nyc.isFSSupported.value === true ? document.fullscreenElement ? "true" : "false" : "unsupported"}</span>
+                    </div>
                     : null
                 }
             </div>
