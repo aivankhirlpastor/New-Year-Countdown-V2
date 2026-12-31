@@ -119,7 +119,7 @@ function App(): React.JSX.Element {
         const root = NYCWidgetsRef?.current;
 
         document.addEventListener("fullscreenchange", handleFullScreenChange);
-        if (!user.nyc.isFSSupported.value && root) root.addEventListener("pointerdown", handleHideUIThroughPointerDown);
+        if (!user.nyc.isFSSupported.value && root) root.addEventListener("click", handleHideUIThroughPointerDown);
 
         return () => {
             clearInterval(runner);
@@ -130,7 +130,7 @@ function App(): React.JSX.Element {
             document.removeEventListener("pointermove", handlePointerMove);
             document.removeEventListener("pointerdown", handlePointerMove);
 
-            if (root) root.removeEventListener("pointerdown", handleHideUIThroughPointerDown);
+            if (root) root.removeEventListener("click", handleHideUIThroughPointerDown);
         };
     }, []);    
 
