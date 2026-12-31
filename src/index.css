@@ -167,27 +167,27 @@ nyc-widgets #nyc-frames > nyc-ordinals {
 
 /* groups of time units */
 nyc-widgets #nyc-frames > nyc-ordinals[timeunits="days"] {
-    --nyc-ordinals-label: "Days";
+    --nyc-ordinals-label: var(--nyc-ord-lb-days, "Days");
     --nyc-outline-clr: var(--ctn-dh-ol, #a0a0a030);
 
     color: var(--ctn-day-clr, #FFFFFF);
 }
 nyc-widgets #nyc-frames > nyc-ordinals[timeunits="hours"] {
-    --nyc-ordinals-label: "Hours";
+    --nyc-ordinals-label: var(--nyc-ord-lb-hours, "Hours");
     --nyc-outline-clr: var(--ctn-hh-ol, #a0a0a030);
     --nyc-idle-glow-delay: 0.33s;
 
     color: var(--ctn-hour-clr, #FFFFFF);
 }
 nyc-widgets #nyc-frames > nyc-ordinals[timeunits="minutes"] {
-    --nyc-ordinals-label: "Minutes";
+    --nyc-ordinals-label: var(--nyc-ord-lb-minutes, "Minutes");
     --nyc-outline-clr: var(--ctn-mh-ol, #a0a0a030);
     --nyc-idle-glow-delay: 0.66s;
 
     color: var(--ctn-minute-clr, #FFFFFF);
 }
 nyc-widgets #nyc-frames > nyc-ordinals[timeunits="seconds"] {
-    --nyc-ordinals-label: "Seconds";
+    --nyc-ordinals-label: var(--nyc-ord-lb-seconds, "Seconds");
     --nyc-outline-clr: var(--ctn-sh-ol, #a0a0a030);
     --nyc-idle-glow-delay: 0.99s;
     

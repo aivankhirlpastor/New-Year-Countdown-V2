@@ -6,6 +6,7 @@ import { clock, user, countdownWeights, ctnset } from "../exports/frameworks";
 import FrontCanva from "./canvas/FrontCanvas";
 import { motion } from "motion/react";
 import BackCanva from "./canvas/BackCanvas";
+import { singularOccupation } from "../exports/constants";
 
 interface NYCWidgetProps extends NYCWidgetAttributes {
     ref?: React.Ref<HTMLElement>;
@@ -423,7 +424,14 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
         "--ctn-hh-ol": user.nyc.textColour.hour.value + "30",
         "--ctn-mh-ol": user.nyc.textColour.minute.value + "30",
         "--ctn-sh-ol": user.nyc.textColour.second.value + "30",
-        "--ctn-scale": user.nyc.scale.value / 100
+        "--ctn-scale": user.nyc.scale.value / 100,
+
+        // labels
+        "--nyc-ord-lb-days": `"Day${(typeof ctnset.value.auto[1].d === "string" && !singularOccupation.includes(ctnset.value.auto[1].d) ? "s" : "")}"`.trim(),
+        "--nyc-ord-lb-hours": `"Hour${(typeof ctnset.value.auto[1].h === "string" && !singularOccupation.includes(ctnset.value.auto[1].h) ? "s" : "")}"`.trim(),
+        "--nyc-ord-lb-minutes": `"Minute${(typeof ctnset.value.auto[1].m === "string" && !singularOccupation.includes(ctnset.value.auto[1].m) ? "s" : "")}"`.trim(),
+        "--nyc-ord-lb-seconds": `"Second${(typeof ctnset.value.auto[1].s === "string" && !singularOccupation.includes(ctnset.value.auto[1].s) ? "s" : "")}"`.trim()
+
     };
 
     return (
