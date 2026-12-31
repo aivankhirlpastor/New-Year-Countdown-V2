@@ -1066,6 +1066,7 @@ nyc-editor-bar {
     position: fixed;
     width: fit-content;
     height: fit-content;
+
     top: auto;
     left: auto;
     bottom: auto;
@@ -1114,19 +1115,20 @@ button:has(img.icon) {
     position: absolute;
 }
 
+/* date and time */
 div.date-and-time {
+    align-items: center;
     background-color: #FFFFFF0D;
     border: 0.01em solid #FFFFFF33;
     border-radius: 0.55em;
+    cursor: pointer;
     display: flex;
     gap: 0.35em;
-    align-items: center;
     position: absolute;
     padding-block: 0 0.25em;
     padding-inline: 0.5em;
     top: 1em;
     left: 1em;
-    cursor: pointer;
 
     z-index: 999;
 }
@@ -1153,4 +1155,16 @@ div.date-and-time > #log-ticks {
         font-family: inherit;
         font-size: inherit;
     }
+}
+
+/* hides the UI - unsupported fullscreen alternative */
+:has(#nyc-container.hide-ui):not(:has(#time-and-labels textarea[name="nyc-label"]:focus))
+:is(nyc-editor-bar, div.date-and-time) {
+    opacity: 0;
+}
+
+:not(:has(nyc-editor-bar[class="Fullscreen Mode"]))
+:is(nyc-editor-bar, div.date-and-time) {
+    opacity: 1;
+    transition: opacity 0.2s ease;
 }

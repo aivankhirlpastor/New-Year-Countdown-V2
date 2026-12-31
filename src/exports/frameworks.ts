@@ -47,6 +47,7 @@ export const user = {
         typeframe: "box",
         fullscreen: signal<boolean>(false),
         isFSSupported: signal<boolean>(false),
+        isUiHidden: signal<boolean>(false), /* used for unsupported fullscreen browsers as alternatives */
         mouseInFs: {
             isMoving: signal<boolean>(false),
             timeout: 0

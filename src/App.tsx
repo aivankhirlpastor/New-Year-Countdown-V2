@@ -3,7 +3,7 @@ import NYCWidgets from "./components/NYCWidgets";
 import useRefetchOnTabRestore from "./hooks/useRefetchOnTabRestore";
 
 import { useSignals } from "@preact/signals-react/runtime";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { system, ctnset, timeoffset, user, clock } from "./exports/frameworks";
 import { days, QUERY_KEY } from "./exports/constants";
 import { useQuery } from "@tanstack/react-query";
@@ -35,6 +35,8 @@ function App(): React.JSX.Element {
         refetchOnWindowFocus: false
     });
 
+    const NYCWidgetsRef = useRef<HTMLElement | null>(null);
+
     useSignals();
     useRefetchOnTabRestore();
     
@@ -56,7 +58,7 @@ function App(): React.JSX.Element {
             timeoffset.value = system.t.server.value && system.t.client.value.getTime() - (system.t.server.value.getTime() + system.t.timestamp.value - system.t.serverTickStamped);
         }, 2500);
 
-        const supportsFulllScreen = (): boolean => {
+        const supportsFulllScreen = (): void => {
             const isFSSupported: boolean = Boolean(
                 doc.fullscreenElement ||
                 doc.webkitFullscreenEnabled ||
@@ -65,8 +67,7 @@ function App(): React.JSX.Element {
             );
             
             user.nyc.isFSSupported.value = isFSSupported;
-            return isFSSupported;
-        }
+        };
 
         // handling full screen change
         const handleFullScreenChange = () => {
@@ -90,7 +91,7 @@ function App(): React.JSX.Element {
                 document.removeEventListener("pointermove", handlePointerMove);
                 document.removeEventListener("pointerdown", handlePointerMove);
             }
-        }
+        };
 
         // handling pointer movement
         const handlePointerMove = () => {
@@ -102,13 +103,23 @@ function App(): React.JSX.Element {
             user.nyc.mouseInFs.timeout = setTimeout(() => {
                 user.nyc.mouseInFs.isMoving.value = false;
             }, 3000);
-        }
+        };
+
+        const handleHideUIThroughPointerDown = () => {
+            setTimeout(() => {
+                user.nyc.isUiHidden.value = !user.nyc.isUiHidden.value;
+                console.log(user.nyc.isUiHidden.value);
+            }, 150);
+        };
 
         // === VARIABLE INITIALISE ===
         supportsFulllScreen();
 
         // === EVENT LISTENERS ===
+        const root = NYCWidgetsRef?.current;
+
         document.addEventListener("fullscreenchange", handleFullScreenChange);
+        if (!user.nyc.isFSSupported.value && root) root.addEventListener("pointerdown", handleHideUIThroughPointerDown);
 
         return () => {
             clearInterval(runner);
@@ -118,6 +129,8 @@ function App(): React.JSX.Element {
             document.removeEventListener("fullscreenchange", handleFullScreenChange);
             document.removeEventListener("pointermove", handlePointerMove);
             document.removeEventListener("pointerdown", handlePointerMove);
+
+            if (root) root.removeEventListener("pointerdown", handleHideUIThroughPointerDown);
         };
     }, []);    
 
@@ -150,7 +163,7 @@ function App(): React.JSX.Element {
                 }
             </div>
 
-            <NYCWidgets type="box" />
+            <NYCWidgets ref={NYCWidgetsRef} type="box" />
             
             <ToolbarContainers>
                 <Toolbar name="Zoom" padBlock="0.4em" padInline="0.4em" bottom="1em" right="1em" gap="1em">

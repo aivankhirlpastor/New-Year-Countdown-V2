@@ -7,7 +7,9 @@ import FrontCanva from "./canvas/FrontCanvas";
 import { motion } from "motion/react";
 import BackCanva from "./canvas/BackCanvas";
 
-interface NYCWidgetProps extends NYCWidgetAttributes { }
+interface NYCWidgetProps extends NYCWidgetAttributes {
+    ref?: React.Ref<HTMLElement>;
+}
 interface NYCOrdinalProps extends NYCOrdinalAttributes { }
 interface NYCSeparator extends HTMLAttributes<HTMLElement> {
     kind?: "vertical-line" | "dot" | "dot-middle" | "colon";
@@ -376,9 +378,13 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
         { days: true, hours: true, minutes: true, seconds: true }
     );
 
-    const fullscreenCl = user.nyc.fullscreen.value
-        ? `fullscreen ${!user.nyc.mouseInFs.isMoving.value && "pointer-idle"}`
-        : "";
+    const UIState = user.nyc.isFSSupported
+        ? user.nyc.fullscreen.value
+            ? `fullscreen ${!user.nyc.mouseInFs.isMoving.value && "pointer-idle"}`
+            : ""
+        : user.nyc.isUiHidden.value ? "hide-ui" : ""
+
+    // props.ref
 
     const yearOrdinalMotion =
         Number(clock.value.auto.month) === 1 &&
@@ -421,13 +427,13 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
     };
 
     return (
-        <div id="nyc-container" className={fullscreenCl.trim()}>
+        <div id="nyc-container" className={UIState.trim()}>
             {
                 // back canvas
                 <BackCanva />
             }
 
-            <nyc-widgets type={props.type} style={ctnRud as React.CSSProperties}>
+            <nyc-widgets ref={props.ref} type={props.type} style={ctnRud as React.CSSProperties}>
                 <div className="nyc-container">
                     <div id="time-and-labels">
                         {/* Time Zone // Custom Input Label */}
