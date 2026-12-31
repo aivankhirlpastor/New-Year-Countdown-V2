@@ -47,7 +47,14 @@ export const user = {
         typeframe: "box",
         fullscreen: signal<boolean>(false),
         isFSSupported: signal<boolean>(false),
+        mouseInFs: {
+            isMoving: signal<boolean>(false),
+            timeout: 0
+        },
         scale: signal<number>(100)
+    },
+    dev: {
+        showLogTicks: signal<boolean>(false)
     }
 }
 

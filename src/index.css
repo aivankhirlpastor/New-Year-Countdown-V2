@@ -1071,12 +1071,19 @@ nyc-editor-bar {
     bottom: auto;
     right: auto;
     /* flex-direction: column; */
-
+    
     /* glass effect */
     backdrop-filter: blur(3em);
     -webkit-backdrop-filter: blur(3em);
-
+    
     z-index: 999;
+}
+
+/* hides the UI if the pointer is idle */
+:has(#nyc-container.fullscreen.pointer-idle)
+:is(nyc-editor-bar, div.date-and-time) {
+    opacity: 0;
+    transition: opacity 2s ease-in-out;
 }
 
 button:has(img.icon) {
@@ -1102,6 +1109,42 @@ button:has(img.icon) {
     }
 }
 
-b {
+#root > b {
     position: absolute;
+}
+
+div.date-and-time {
+    background-color: #FFFFFF0D;
+    border: 0.01em solid #FFFFFF33;
+    border-radius: 0.55em;
+    display: flex;
+    gap: 0.35em;
+    align-items: center;
+    position: absolute;
+    padding-block: 0 0.25em;
+    padding-inline: 0.5em;
+    top: 1em;
+    left: 1em;
+
+    z-index: 999;
+}
+
+/* date */
+div.date-and-time > b#tk-date {
+    font-size: 150%;
+}
+
+/* month */
+div.date-and-time > span#tk-month-and-year {
+    font-size: 105%;
+}
+
+div.date-and-time > #log-ticks {
+    font-family: "SF Mono", "Menlo", "Consolas", monospace;
+    font-size: 105%;
+    position: absolute;
+    width: 250%;
+    bottom: -2.5em;
+
+
 }

@@ -376,6 +376,10 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
         { days: true, hours: true, minutes: true, seconds: true }
     );
 
+    const fullscreenCl = user.nyc.fullscreen.value
+        ? `fullscreen ${!user.nyc.mouseInFs.isMoving.value && "pointer-idle"}`
+        : "";
+
     const yearOrdinalMotion =
         Number(clock.value.auto.month) === 1 &&
         Number(clock.value.auto.date) === 1 &&
@@ -417,7 +421,7 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
     };
 
     return (
-        <div id="nyc-container">
+        <div id="nyc-container" className={fullscreenCl.trim()}>
             {
                 // back canvas
                 <BackCanva />

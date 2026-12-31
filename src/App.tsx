@@ -4,8 +4,8 @@ import useRefetchOnTabRestore from "./hooks/useRefetchOnTabRestore";
 
 import { useSignals } from "@preact/signals-react/runtime";
 import { useEffect } from "react";
-import { system, ctnset, timeoffset, user } from "./exports/frameworks";
-import { QUERY_KEY } from "./exports/constants";
+import { system, ctnset, timeoffset, user, clock } from "./exports/frameworks";
+import { days, QUERY_KEY } from "./exports/constants";
 import { useQuery } from "@tanstack/react-query";
 import { fetchServerTime } from "./exports/fetchServerTime";
 import Toolbar from "./components/toolbar/Toolbar";
@@ -78,9 +78,30 @@ function App(): React.JSX.Element {
                 doc.msFullscreenElement
             ) {
                 user.nyc.fullscreen.value = true;
+
+                document.addEventListener("pointermove", handlePointerMove);
+                document.addEventListener("pointerdown", handlePointerMove);
+                handlePointerMove();
+
             } else {
                 user.nyc.fullscreen.value = false;
+                user.nyc.mouseInFs.isMoving.value = false;
+
+                document.removeEventListener("pointermove", handlePointerMove);
+                document.removeEventListener("pointerdown", handlePointerMove);
             }
+        }
+
+        // handling pointer movement
+        const handlePointerMove = () => {
+            if (!user.nyc.mouseInFs.isMoving.value) user.nyc.mouseInFs.isMoving.value = true;
+
+            console.log("CALLING POINTERS TO STOP MOVING!");
+            
+            clearTimeout(user.nyc.mouseInFs.timeout);
+            user.nyc.mouseInFs.timeout = setTimeout(() => {
+                user.nyc.mouseInFs.isMoving.value = false;
+            }, 3000);
         }
 
         // === VARIABLE INITIALISE ===
@@ -95,9 +116,10 @@ function App(): React.JSX.Element {
 
             // EVENT LISTENERS
             document.removeEventListener("fullscreenchange", handleFullScreenChange);
+            document.removeEventListener("pointermove", handlePointerMove);
+            document.removeEventListener("pointerdown", handlePointerMove);
         };
-    }, []);
-    
+    }, []);    
 
     return (
         <>
@@ -110,7 +132,20 @@ function App(): React.JSX.Element {
                 <li>Espan~ol</li>
             </ol> */}
             {/* <b>{ Number(system.t.client.value) }</b> */}
-            <b>{`${ctnset.value.auto[2].process} | 1 ${!Number.isNaN(ctnset.value.server[0].d) ? 1 : 0} | offset: ${timeoffset.value} -- ${document.fullscreenElement && "fullscreen", user.nyc.fullscreen.value}`}</b>
+
+            <div className="date-and-time" onClick={() => user.dev.showLogTicks.value = !user.dev.showLogTicks.value}>
+                <b id="tk-date">{ clock.value.auto.date }</b>
+                <span id="tk-month-and-year">{ days[Number(clock.value.auto.month ?? 14) - 1] + " " + clock.value.auto.year }</span>
+
+                {
+                    // console.log()
+                    user.dev.showLogTicks.value ?
+                    <b id="log-ticks">
+                        {`${ctnset.value.auto[2].process} | 1 ${!Number.isNaN(ctnset.value.server[0].d) ? 1 : 0} | offset: ${timeoffset.value} -- ${user.nyc.isFSSupported.value === true ? document.fullscreenElement ? "fullscreen" : "false" : "unsupported"}`}
+                    </b>
+                    : null
+                }
+            </div>
 
             <NYCWidgets type="box" />
             
