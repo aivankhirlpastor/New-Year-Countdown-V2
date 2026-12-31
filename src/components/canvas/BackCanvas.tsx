@@ -143,15 +143,13 @@ function BackCanva(): React.JSX.Element {
             });
 
         });
-
         
         backcanvaEngineRef.current = engine;
-        console.log(engine.isNewYear);
         
         engine.initialise();
         trailBuffer.initialise();
         
-        // setting up
+        // setting up variables
         drawBuffer = !engine.isNewYear;
         if (engine.isNewYear) particleInterval = setInterval(particleCelebration, 350);
 
