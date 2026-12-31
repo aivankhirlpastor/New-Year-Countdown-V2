@@ -43,7 +43,7 @@ export function ClickableIcon({ src, size, className, id, buttonClassName, butto
             type="button"
             className={buttonClassName}
             id={buttonId}
-            onPointerDown={action}
+            onClick={action}
 
             whileTap={{
                 opacity: 0.4,
