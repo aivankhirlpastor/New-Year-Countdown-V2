@@ -97,7 +97,7 @@ function App(): React.JSX.Element {
         const handlePointerMove = () => {
             if (!user.nyc.mouseInFs.isMoving.value) user.nyc.mouseInFs.isMoving.value = true;
 
-            console.log("CALLING POINTERS TO STOP MOVING!");
+            // console.log("CALLING POINTERS TO STOP MOVING!");
             
             clearTimeout(user.nyc.mouseInFs.timeout);
             user.nyc.mouseInFs.timeout = setTimeout(() => {
