@@ -378,7 +378,7 @@ export default function NYCWidgets(props: NYCWidgetProps): React.JSX.Element {
         { days: true, hours: true, minutes: true, seconds: true }
     );
 
-    const UIState = user.nyc.isFSSupported
+    const UIState = user.nyc.isFSSupported.value
         ? user.nyc.fullscreen.value
             ? `fullscreen ${!user.nyc.mouseInFs.isMoving.value && "pointer-idle"}`
             : ""
