@@ -1089,12 +1089,14 @@ nyc-editor-bar {
 
 button:has(img.icon) {
     --icon-extent: 1.5em;
+    --touch-sensitivity: -0.75em;
 
     aspect-ratio: 1 / 1;
     background-color: transparent;
     border: none;
     display: flex;
     padding: 0;
+    position: relative;
 
     width: auto;
     height: auto;
@@ -1108,6 +1110,15 @@ button:has(img.icon) {
 
         width: var(--icon-extent);
         height: var(--icon-extent);
+    }
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: var(--touch-sensitivity);
+        right: var(--touch-sensitivity);
+        bottom: var(--touch-sensitivity);
+        left: var(--touch-sensitivity);
     }
 }
 
