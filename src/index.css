@@ -1123,7 +1123,7 @@ div.date-and-time {
     border-radius: 0.55em;
     cursor: pointer;
     display: flex;
-    gap: 0.35em;
+    gap: 0.5em;
     position: absolute;
     padding-block: 0 0.25em;
     padding-inline: 0.5em;
@@ -1141,13 +1141,14 @@ div.date-and-time > b#tk-date {
 /* month */
 div.date-and-time > span#tk-month-and-year {
     font-size: 105%;
+    padding-top: 0.12em;
 }
 
 div.date-and-time > #log-ticks {
-    font-family: SFMono-Regular, "SF Mono", "Menlo", "Consolas", monospace;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
     font-size: 105%;
     position: absolute;
-    width: 250%;
+    width: 100%;
     top: 3em;
 
     > * {
