@@ -6,8 +6,11 @@ export const QUERY_KEY = ["server-data"] as const;
 export const isFetchServerTimeAllowed: boolean = true;
 export const MIN_OFFSET_TO_FETCH_AGAIN: number = 30000;
 
+// singular or plural noun; empty string remains unchanged and forms as singular noun.
 export const singularOccupation = [" ", "1"];
-export const days = [
+
+// months in array
+export const months = [
     "January",
     "February",
     "March",

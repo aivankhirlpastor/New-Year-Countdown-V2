@@ -5,7 +5,7 @@ import useRefetchOnTabRestore from "./hooks/useRefetchOnTabRestore";
 import { useSignals } from "@preact/signals-react/runtime";
 import { useEffect, useRef } from "react";
 import { system, ctnset, timeoffset, user, clock } from "./exports/frameworks";
-import { days, QUERY_KEY } from "./exports/constants";
+import { months, QUERY_KEY } from "./exports/constants";
 import { useQuery } from "@tanstack/react-query";
 import { fetchServerTime } from "./exports/fetchServerTime";
 import Toolbar from "./components/toolbar/Toolbar";
@@ -148,7 +148,7 @@ function App(): React.JSX.Element {
 
             <div className="date-and-time" onClick={() => user.dev.showLogTicks.value = !user.dev.showLogTicks.value}>
                 <b id="tk-date">{ clock.value.auto.date }</b>
-                <span id="tk-month-and-year">{ days[Number(clock.value.auto.month ?? 14) - 1] + " " + clock.value.auto.year }</span>
+                <span id="tk-month-and-year">{ months[Number(clock.value.auto.month ?? 14) - 1] + " " + clock.value.auto.year }</span>
 
                 {
                     // console.log()
