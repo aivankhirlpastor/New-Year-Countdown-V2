@@ -74,9 +74,9 @@ nyc-widgets {
     display: flex;
     justify-content: center;
     height: 100vh;
-    scale: var(--ctn-scale, 1);
+    transform: scale(var(--ctn-scale, 1));
     
-    transition: scale 0.25s ease-in-out;
+    transition: transform 0.25s ease-in-out;
 }
 
 nyc-widgets .nyc-container {
